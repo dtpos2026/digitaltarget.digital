@@ -17,6 +17,12 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { readFileSync } from 'node:fs';
 
 const rpc = vi.hoisted(() => vi.fn());
+// v1.156.0 — the Super Admin screen now draws a map; the real Leaflet needs a browser, so the test sees what the screen hands it.
+vi.mock('@/components/LeafletMap', () => ({
+  default: (p: { markers: unknown[]; circles?: unknown[]; polylines?: unknown[]; focus?: { id: string } | null }) => (
+    <div data-testid="map" data-markers={p.markers.length} data-circles={p.circles?.length ?? 0} data-lines={p.polylines?.length ?? 0} data-focus={p.focus?.id ?? ''} />
+  ),
+}));
 vi.mock('@/lib/supabase', async (orig) => ({ ...(await orig<typeof import('@/lib/supabase')>()), sb: () => ({ rpc: (...a: unknown[]) => rpc(...a) }) }));
 
 import { audienceCsv, csvCell, totalsByCity, whatsappDigits, AudienceNotInstalled, fetchAudience, fetchCityCounts, type AudienceRow, type CityCountRow } from '@/lib/superAdminAudience';
@@ -227,8 +233,8 @@ describe('the CSV', () => {
     const csv = audienceCsv([{ ...A, name: 'علی "خان"', address: 'House 1, Street 2' }]);
     expect(csv.charCodeAt(0)).toBe(0xFEFF);
     const [head, line] = csv.slice(1).split('\r\n');
-    expect(head).toBe('City,Restaurant,Name,Phone,Address,Agreed on');
-    expect(line).toBe('Jhang,First Step,"علی ""خان""",0300-1234567,"House 1, Street 2",2026-12-01');
+    expect(head).toBe('City,Restaurant,Name,Phone,WhatsApp,Address,Latitude,Longitude,Map link,Orders,Spent,Grade,Favourite category,Last order,Agreed on');
+    expect(line).toBe(['Jhang', 'First Step', '"علی ""خان"""', '0300-1234567', 'https://wa.me/923001234567', '"House 1, Street 2"', '', '', '', '', '', '', '', '', '2026-12-01'].join(','));
   });
 
   it('a name that would run as a spreadsheet formula is kept as text; a phone starting with + is left as written', () => {
@@ -274,8 +280,20 @@ describe('Super Admin → Marketing audience', () => {
     A,
     { tenant_id: 't1', restaurant: 'First Step', city: 'Lahore', name: 'Sara', phone: '0301-7654321', address: null, agreed_at: null },
   ];
+  const insights = {
+    by_city: [
+      { city: 'Jhang', restaurants: 1, customers: 300, repeat: 80, premium: 12, orders: 900, spent: 700000, located: 200, agreed: 40, reachable: 40 },
+      { city: 'Lahore', restaurants: 1, customers: 120, repeat: 20, premium: 3, orders: 200, spent: 150000, located: 90, agreed: 10, reachable: 0 },
+    ],
+    by_restaurant: [
+      { tenant_id: 't1', restaurant: 'First Step', city: 'Jhang', shared: true, customers: 300, repeat: 80, premium: 12, orders: 900, spent: 700000, agreed: 40, reachable: 40 },
+      { tenant_id: 't2', restaurant: 'Burger Hub', city: 'Lahore', shared: false, customers: 120, repeat: 20, premium: 3, orders: 200, spent: 150000, agreed: 10, reachable: 0 },
+    ],
+    frequency: [], categories: [], cells: [], pins: [],
+  };
   const wire = () => rpc.mockImplementation(async (fn: string) => {
     if (fn === 'sa_customer_city_counts') return { data: counts, error: null };
+    if (fn === 'sa_customer_insights') return { data: insights, error: null };
     if (fn === 'sa_marketing_audience') return { data: people, error: null };
     return { data: null, error: null };
   });
@@ -286,7 +304,7 @@ describe('Super Admin → Marketing audience', () => {
     vi.doMock('sonner', () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
     const { default: Screen } = await import('@/components/SuperAdminAudience');
     render(<Screen />);
-    await screen.findByText(/Marketing audience/);
+    await waitFor(() => expect(document.querySelector('[data-audience-root]')).toBeTruthy());
   }
 
   it('shows the counts, the city table and the consented list — never anyone the database did not return', async () => {
@@ -296,7 +314,7 @@ describe('Super Admin → Marketing audience', () => {
     const card = (n: string) => document.querySelector(`[data-audience-card="${n}"]`)!.textContent;
     expect(card('Customers')).toBe('420');
     expect(card('Agreed to offers')).toBe('50');
-    expect(card('Reachable now')).toBe('2');
+    expect(card('Reachable now')).toBe('40');
     expect(card('Restaurants sharing')).toBe('1');
     expect(document.querySelectorAll('[data-audience-city]')).toHaveLength(2);
     expect(document.body.textContent).toContain('Ali Khan');
@@ -334,7 +352,7 @@ describe('Super Admin → Marketing audience', () => {
   });
 
   it('says plainly when nobody has agreed yet', async () => {
-    rpc.mockImplementation(async (fn: string) => ({ data: fn === 'sa_customer_city_counts' ? counts : [], error: null }));
+    rpc.mockImplementation(async (fn: string) => ({ data: fn === 'sa_customer_insights' ? insights : fn === 'sa_customer_city_counts' ? counts : [], error: null }));
     await mount();
     await waitFor(() => expect(document.querySelector('[data-audience-empty]')).toBeTruthy());
     expect(document.querySelector('[data-audience-empty]')!.textContent).toMatch(/Nobody yet/);
@@ -350,7 +368,7 @@ describe('Super Admin → Marketing audience', () => {
 
   it('is a tab of the Super Admin page', () => {
     const page = readFileSync('src/pages/SuperAdminPage.tsx', 'utf8');
-    expect(page).toContain("id: 'audience', label: 'Marketing audience'");
+    expect(page).toContain("id: 'audience', label: 'Customers'");
     expect(page).toMatch(/tab === 'audience' \? \(\s*<SuperAdminAudience \/>/);
   });
 });

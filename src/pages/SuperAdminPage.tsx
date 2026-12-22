@@ -1040,7 +1040,7 @@ export default function SuperAdminPage({ onLogout }: Props) {
                 { id: 'restaurants', label: 'Restaurants', icon: <Store className="h-4 w-4" />, badge: totalPendingR },
                 { id: 'clients', label: 'Clients', icon: <Receipt className="h-4 w-4" /> },
                 { id: 'messages', label: 'Messages', icon: <MessageCircle className="h-4 w-4" /> },
-                { id: 'audience', label: 'Marketing audience', icon: <MapPin className="h-4 w-4" /> },
+                { id: 'audience', label: 'Customers', icon: <MapPin className="h-4 w-4" /> },
                 { id: 'reports', label: 'Reports & Ledger', icon: <Receipt className="h-4 w-4" /> },
                 { id: 'packages', label: 'Packages', icon: <Package className="h-4 w-4" /> },
                 { id: 'plans', label: 'Plans', icon: <Package className="h-4 w-4" /> },

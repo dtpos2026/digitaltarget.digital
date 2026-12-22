@@ -61,6 +61,11 @@ interface Props {
   onMarkerDragEnd?: (id: string, lat: number, lng: number) => void;
   /** Called when the user clicks/taps on the map. */
   onMapClick?: (lat: number, lng: number) => void;
+  /**
+   * v1.156.0 — fly to the marker with this id and open its popup. A new `nonce` focuses again even on the same marker, so a
+   * second click on the same row works after the user has panned away.
+   */
+  focus?: { id: string; nonce: number } | null;
 }
 
 const COLORS: Record<string, string> = {
@@ -74,12 +79,13 @@ function coloredIcon(color: string) {
   return L.divIcon({ html, className: 'dt-marker', iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -10] });
 }
 
-export default function LeafletMap({ markers, polylines = [], circles = [], height = 480, center, zoom = 6, className, onMarkerClick, onMarkerDragEnd, onMapClick }: Props) {
+export default function LeafletMap({ markers, polylines = [], circles = [], height = 480, center, zoom = 6, className, onMarkerClick, onMarkerDragEnd, onMapClick, focus }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
   const lineLayerRef = useRef<L.LayerGroup | null>(null);
   const circleLayerRef = useRef<L.LayerGroup | null>(null);
+  const markerById = useRef(new Map<string, L.Marker>());
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -106,6 +112,7 @@ export default function LeafletMap({ markers, polylines = [], circles = [], heig
     layerRef.current.clearLayers();
     lineLayerRef.current.clearLayers();
     circleLayerRef.current.clearLayers();
+    markerById.current.clear();
     const bounds: L.LatLngTuple[] = [];
 
     circles.forEach(c => {
@@ -148,6 +155,7 @@ export default function LeafletMap({ markers, polylines = [], circles = [], heig
         : coloredIcon(m.color || 'blue');
       const marker = L.marker([m.lat, m.lng], { icon, title: m.title, draggable: !!m.draggable })
         .addTo(layerRef.current!);
+      markerById.current.set(m.id, marker);
       if (m.popupHtml) marker.bindPopup(m.popupHtml, { maxWidth: 320 });
       if (onMarkerClick) marker.on('click', () => onMarkerClick(m.id));
       if (m.draggable && onMarkerDragEnd) {
@@ -166,6 +174,15 @@ export default function LeafletMap({ markers, polylines = [], circles = [], heig
       mapRef.current.fitBounds(bounds as any, { padding: [40, 40], maxZoom: 14 });
     }
   }, [markers, polylines, circles, onMarkerClick, onMarkerDragEnd, onMapClick, zoom]);
+
+  // After the markers are drawn (and the map has refitted to them), go to the one that was asked for.
+  useEffect(() => {
+    if (!focus || !mapRef.current) return;
+    const mk = markerById.current.get(focus.id);
+    if (!mk) return;
+    mapRef.current.setView(mk.getLatLng(), Math.max(mapRef.current.getZoom(), 15));
+    mk.openPopup();
+  }, [focus, markers]);
 
   return <div ref={containerRef} className={className} style={{ height, width: '100%', borderRadius: 8, overflow: 'hidden' }} />;
 }
