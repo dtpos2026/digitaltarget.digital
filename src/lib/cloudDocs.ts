@@ -26,6 +26,8 @@ export const MIRRORED_KEYS = [
   'pos-blocked-locations',
   // v1.155.0 — who agreed to receive offers (the restaurant's own list; Digital Target sees it only if the restaurant allows it).
   'dt-marketing-consent',
+  // v1.157.0 — customers a restaurant has archived (hidden from the working list, never deleted).
+  'dt-customer-archive',
 ] as const;
 export type MirroredKey = typeof MIRRORED_KEYS[number];
 

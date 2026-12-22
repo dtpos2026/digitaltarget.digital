@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { Phone, MapPin, Search, Trash2, Edit3, Trophy, Truck, Users, Clock, MessageCircle, Eye, Download, FileSpreadsheet } from 'lucide-react';
+import { Phone, MapPin, Search, Trash2, Edit3, Trophy, Truck, Users, Clock, MessageCircle, Eye, Download, FileSpreadsheet, Archive, ArchiveRestore } from 'lucide-react';
 import { toast } from 'sonner';
 import { normalizePhone, openWhatsApp } from '@/lib/whatsapp';
 import CustomerIntelligenceCard from '@/components/CustomerIntelligenceCard';
@@ -17,6 +17,7 @@ import { gradeColor, birthdaysWithin, daysUntilBirthday, ageOnNextBirthday } fro
 import { primaryAddress } from '@/lib/customerAddress';
 import { PageTitle } from '@/components/layout/PageFrame';
 import MasterDetail from '@/components/layout/MasterDetail';
+import { archiveCustomer, restoreArchivedCustomer, getArchivedIds } from '@/lib/customerArchive';
 
 function diffMinutes(a?: string, b?: string): number | null {
   if (!a || !b) return null;
@@ -30,10 +31,13 @@ export default function CustomersPage() {
   const [birthdaysOnly, setBirthdaysOnly] = useState(false);
   const [editing, setEditing] = useState<CustomerProfile | null>(null);
   const [viewing, setViewing] = useState<CustomerProfile | null>(null);
+  // v1.157.0 — archived people are hidden from the working list, never deleted; this flips the list to them.
+  const [showArchived, setShowArchived] = useState(false);
+  const [archivedIds, setArchivedIds] = useState<Set<string>>(() => getArchivedIds());
   const orders = useMemo(() => getOrders(), []);
   const riders = getRiders();
 
-  const refresh = () => setCustomers(getCustomers());
+  const refresh = () => { setCustomers(getCustomers()); setArchivedIds(getArchivedIds()); };
 
   // Who to send a birthday offer to. The customer app collects the date; this
   // is the point of collecting it.
@@ -46,12 +50,13 @@ export default function CustomersPage() {
   const filtered = useMemo(() => {
     const s = search.trim().toLowerCase();
     return customers
+      .filter(c => archivedIds.has(c.id) === showArchived)
       .slice()
       .sort((a, b) => (b.lastOrderAt || '').localeCompare(a.lastOrderAt || ''))
       .filter(c => !s || c.name.toLowerCase().includes(s) || c.phone.includes(s)
         || (c.customerCode ?? '').toLowerCase().includes(s))
       .filter(c => !birthdaysOnly || birthdayIds.has(c.id));
-  }, [customers, search, birthdaysOnly, birthdayIds]);
+  }, [customers, search, birthdaysOnly, birthdayIds, archivedIds, showArchived]);
 
   const top = useMemo(() => customers.slice().sort((a, b) => b.totalSpent - a.totalSpent).slice(0, 20), [customers]);
 
@@ -82,9 +87,16 @@ export default function CustomersPage() {
     return Array.from(map.values()).sort((a, b) => b.delivered - a.delivered);
   }, [orders, riders]);
 
-  const handleDelete = (id: string) => {
-    if (!confirm('Delete this customer profile? Order history will remain.')) return;
-    deleteCustomer(id); refresh();
+  // v1.157.0 — the bin icon now ARCHIVES: the profile, orders, totals and consent all stay, and one tap brings the person back.
+  const handleArchive = (id: string) => {
+    if (!confirm('Archive this customer? Their details and order history are kept. You can bring them back any time from "Archived".')) return;
+    archiveCustomer(id); if (viewing?.id === id) setViewing(null); refresh(); toast.success('Customer archived');
+  };
+  const handleRestore = (id: string) => { restoreArchivedCustomer(id); refresh(); toast.success('Customer restored'); };
+  // Deleting for good is a second, separate step, only offered from the archive, and it cannot be undone.
+  const handleDeleteForever = (id: string) => {
+    if (!confirm('Delete this customer FOR GOOD? This cannot be undone. Their order history stays on the bills, but the profile is gone.')) return;
+    restoreArchivedCustomer(id); deleteCustomer(id); if (viewing?.id === id) setViewing(null); refresh();
   };
 
   const handleSave = (c: CustomerProfile) => {
@@ -154,7 +166,10 @@ export default function CustomersPage() {
       <div className="flex items-center justify-between flex-wrap gap-2">
         <PageTitle icon={Users} subtitle="Everyone who has ordered, with their history">Customer Database</PageTitle>
         <div className="flex gap-2 items-center flex-wrap">
-          <Badge variant="secondary">Total: {customers.length}</Badge>
+          <Badge variant="secondary" data-customer-total>Total: {customers.filter(c => !archivedIds.has(c.id)).length}</Badge>
+          <Button size="sm" variant={showArchived ? 'default' : 'outline'} className="h-7 text-[11px]" data-customer-archived-toggle onClick={() => setShowArchived(v => !v)}>
+            <Archive className="h-3 w-3 mr-1" /> {showArchived ? 'Back to customers' : `Archived (${customers.filter(c => archivedIds.has(c.id)).length})`}
+          </Button>
           <Badge variant="secondary">Lifetime: {money(customers.reduce((s, c) => s + c.totalSpent, 0))}</Badge>
           <Button size="sm" variant="outline" className="h-7 text-[11px]" onClick={() => exportExcel('full')}>
             <FileSpreadsheet className="h-3 w-3 mr-1" /> Export Excel
@@ -197,7 +212,7 @@ export default function CustomersPage() {
           )}
           {filtered.length === 0 && (
             <Card className="p-8 text-center text-sm text-muted-foreground">
-              No customers yet. Customers are auto-saved when delivery orders are paid.
+              {showArchived ? 'Nobody is archived.' : 'No customers yet. Customers are auto-saved when delivery orders are paid.'}
             </Card>
           )}
           {/* v1.115.0 — SW-19: the customer panel sits beside the list on a wide window, and is a dialog below it */}
@@ -280,9 +295,20 @@ export default function CustomersPage() {
                   <Button size="sm" className="h-7 px-2 bg-[#25D366] hover:bg-[#1ebe57] text-white" onClick={() => sendWhatsApp(c)}>
                     <MessageCircle className="h-3 w-3" />
                   </Button>
-                  <Button size="sm" variant="outline" className="h-7 px-2" onClick={() => handleDelete(c.id)}>
-                    <Trash2 className="h-3 w-3 text-destructive" />
-                  </Button>
+                  {showArchived ? (
+                    <>
+                      <Button size="sm" variant="outline" className="h-7 px-2" title="Bring back" data-customer-restore onClick={() => handleRestore(c.id)}>
+                        <ArchiveRestore className="h-3 w-3" />
+                      </Button>
+                      <Button size="sm" variant="outline" className="h-7 px-2" title="Delete for good" data-customer-delete-forever onClick={() => handleDeleteForever(c.id)}>
+                        <Trash2 className="h-3 w-3 text-destructive" />
+                      </Button>
+                    </>
+                  ) : (
+                    <Button size="sm" variant="outline" className="h-7 px-2" title="Archive (keeps all details)" data-customer-archive onClick={() => handleArchive(c.id)}>
+                      <Archive className="h-3 w-3" />
+                    </Button>
+                  )}
                 </div>
               </Card>
             ))}
