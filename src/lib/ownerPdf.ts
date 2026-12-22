@@ -6,10 +6,11 @@
 import type { Order } from './types';
 import { drawPdfFooter, drawPdfHeader } from './pdfBrand';
 import { orderCharges, orderTimeline, orderTitle, presetLabel, type SalesReport, type RangePreset } from './ownerApp';
+import { timeCycle } from './timeFormat';
 
 type Money = (n: number) => string;
 
-const fmtWhen = (iso: string) => { const d = new Date(iso); return Number.isFinite(d.getTime()) ? d.toLocaleString('en-PK', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''; };
+const fmtWhen = (iso: string) => { const d = new Date(iso); return Number.isFinite(d.getTime()) ? d.toLocaleString('en-PK', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', ...timeCycle() }) : ''; };
 
 /** One bill as an A5 PDF: items, charges, total, payments and what happened to it. */
 export async function orderPdf(o: Order, money: Money): Promise<Blob> {

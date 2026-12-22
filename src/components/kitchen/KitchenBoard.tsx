@@ -8,6 +8,7 @@ import { CheckCheck, CheckCircle, Maximize2, Minimize2, MoreHorizontal, Tv, Volu
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { onSyncStatus } from '@/lib/store';
 import type { CartItem, Order } from '@/lib/types';
+import { timeCycle } from '@/lib/timeFormat';
 import {
   actionFor, ageLabel, ageTone, boardTitle, columnOf, itemLine, KDS_COLUMNS, ticketTitle, waitedMinutes,
   type KdsAction, type KdsColumn,
@@ -41,7 +42,7 @@ export interface KitchenBoardProps {
   now?: number;
 }
 
-const clock = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const clock = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...timeCycle() });
 
 function LiveChip() {
   const [snap, setSnap] = useState<{ online: boolean; pending: number }>({ online: typeof navigator === 'undefined' ? true : navigator.onLine, pending: 0 });

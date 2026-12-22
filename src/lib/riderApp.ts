@@ -7,6 +7,7 @@
 // ============================================================================
 import type { DeliveryStatus, Order } from './types';
 import { balanceDue, isCreditOrder, isPartialSale } from './sales';
+import { timeCycle } from './timeFormat';
 
 // ------------------------------------------------------------------ the delivery, step by step (RID-09 … RID-13)
 export const RIDER_STEPS: { stage: DeliveryStatus; label: string }[] = [
@@ -290,7 +291,7 @@ export function whenDelivered(iso: string, now: Date, sayToday = false): string 
   if (Number.isNaN(d.getTime())) return '';
   const sameDay = d.toDateString() === now.toDateString();
   if (!sameDay) return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  const t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...timeCycle() });
   return sayToday ? `Today ${t}` : t;
 }
 

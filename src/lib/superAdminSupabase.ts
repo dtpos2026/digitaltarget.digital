@@ -67,6 +67,10 @@ function fail(op: string, error: { message: string; code?: string } | null): nev
   if (/row-level security/i.test(msg)) {
     throw new Error(`${op}: not permitted for this account (Super Admin only).`);
   }
+  // v1.154.0 — a duplicate used to surface as 'duplicate key value violates unique constraint "admin_plans_code_key"'.
+  if (error?.code === '23505' || /duplicate key value/i.test(msg)) {
+    throw new Error(`${op}: one with this name already exists — use a different name, or edit the existing one.`);
+  }
   throw new Error(`${op}: ${msg}`);
 }
 

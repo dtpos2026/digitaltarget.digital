@@ -225,7 +225,7 @@ export async function setMessageStatus(
  * the screen carried on as if nothing had happened — "I opened it and it still
  * says unread", with nothing in the console either.
  */
-export async function markRead(tenantId: string, side: SupportFrom): Promise<boolean> {
+export async function markRead(tenantId: string, side: SupportFrom, expectedUnread = 0): Promise<boolean> {
   if (firestoreUnavailable()) {
     try {
       const { sb } = await import('./supabase');
@@ -234,6 +234,19 @@ export async function markRead(tenantId: string, side: SupportFrom): Promise<boo
       });
       if (error) throw error;
       if ((data as any)?.ok === false) throw new Error(String((data as any)?.reason || 'support_mark_read refused'));
+      // ===== v1.154.0 — "ok" with ZERO rows changed is the exact shape of the old stuck-badge bug =====
+      // The function used to answer {ok:true, updated:0} while the screen showed unread messages, so the badge came back on the
+      // next reload with nothing said. When the caller knows there were unread messages and the server says it changed none,
+      // ask the table what is still unread — if something is (and it is the other side's), this did NOT work, and we say so.
+      if (expectedUnread > 0 && Number((data as any)?.updated ?? 1) === 0) {
+        const col = side === 'admin' ? 'read_by_admin' : 'read_by_owner';
+        const { data: left, error: leftErr } = await sb().from('admin_support_messages')
+          .select('direction').eq('tenant_id', tenantId).eq(col, false).eq('is_internal', false);
+        if (leftErr) throw leftErr;
+        const stillUnread = ((left ?? []) as Array<{ direction: string | null }>)
+          .filter(r => sideFromDir(r.direction ?? '') === (side === 'admin' ? 'owner' : 'admin')).length;
+        if (stillUnread > 0) throw new Error(`server changed 0 rows but ${stillUnread} message(s) are still unread`);
+      }
       return true;
     } catch (e) {
       console.error('[support] markRead failed — these messages will keep showing as unread', e);

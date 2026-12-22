@@ -9,6 +9,7 @@ import { enqueueKot, enqueueKotUpdate } from '@/lib/printQueue';
 import { logOrderReprint } from '@/lib/store';
 import { toast } from 'sonner';
 import { money } from '@/lib/currency';
+import { timeCycle } from '@/lib/timeFormat';
 
 interface Props {
   order: Order | null;
@@ -17,7 +18,7 @@ interface Props {
 
 function fmtTime(iso?: string) {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString('en-PK', { hour12: true });
+  return new Date(iso).toLocaleString('en-PK', { ...timeCycle() });
 }
 
 function revTypeBadge(type: string) {

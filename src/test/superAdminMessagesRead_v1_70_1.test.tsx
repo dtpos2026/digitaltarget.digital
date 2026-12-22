@@ -51,7 +51,7 @@ describe('Super Admin inbox — read status', () => {
     await open();
     await act(async () => { convoButton().click(); });
     await flush();
-    expect(markReadSpy).toHaveBeenCalledWith('t1', 'admin');
+    expect(markReadSpy).toHaveBeenCalledWith('t1', 'admin', expect.any(Number));
     expect(badge()).toBeNull();                       // no waiting for a realtime echo
     expect(toastError).not.toHaveBeenCalled();
   });
@@ -73,7 +73,7 @@ describe('Super Admin inbox — read status', () => {
     markReadSpy.mockClear();
     await act(async () => { inbox!([msg('m1', 'owner', true), msg('m2', 'owner', true), msg('m3', 'owner', false)]); });
     await flush();
-    expect(markReadSpy).toHaveBeenCalledWith('t1', 'admin');
+    expect(markReadSpy).toHaveBeenCalledWith('t1', 'admin', expect.any(Number));
     expect(badge()).toBeNull();
   });
 

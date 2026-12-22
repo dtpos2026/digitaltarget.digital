@@ -11,6 +11,7 @@ import { money } from '@/lib/currency';
 import { REJECT_REASONS, SOURCE_LABELS } from '@/lib/onlineApproval';
 import { itemLine } from '@/lib/kitchenBoard';
 import type { ApprovalMode, ApprovalModeSetting, OnlineSourceKey, Order } from '@/lib/types';
+import { timeCycle } from '@/lib/timeFormat';
 import {
   APPROVAL_FILTERS, approvalAge, approvalLine, approvalSubtitle, groupApprovals, sourceBadge, waitingCounts, type ApprovalFilter,
 } from '@/lib/approvalBoard';
@@ -34,7 +35,7 @@ const whatsappLink = (phone: string, no?: number) => {
   const num = (phone || '').replace(/\D/g, '');
   return num ? `https://wa.me/${num.startsWith('0') ? '92' + num.slice(1) : num}?text=${encodeURIComponent(`Hello! I would like to talk about your order #${no || ''}.`)}` : '';
 };
-const when = (iso?: string) => { try { return iso ? new Date(iso).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }) : '—'; } catch { return iso || '—'; } };
+const when = (iso?: string) => { try { return iso ? new Date(iso).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short', ...timeCycle() }) : '—'; } catch { return iso || '—'; } };
 
 function CardMenu({ o, p }: { o: Order; p: RefinedApprovalBoardProps }) {
   const [open, setOpen] = useState(false);

@@ -3,6 +3,7 @@ import { CustomerProfile, CustomerGrade, Order } from './types';
 import { getCustomers, getOrders } from './store';
 import { normalizePhone } from './whatsapp';
 import { primaryAddress } from '@/lib/customerAddress';
+import { phoneMatches } from './customerBook';
 
 export const GRADE_THRESHOLDS = {
   platinum: 50000,
@@ -35,7 +36,8 @@ export function searchCustomers(q: string, limit = 8): CustomerProfile[] {
   return all
     .filter(c => {
       if (c.name?.toLowerCase().includes(s)) return true;
-      if (digits && (c.phone || '').replace(/\D/g, '').includes(digits)) return true;
+      // v1.154.0 — a number is matched in any spelling: "0300…", "+92 300…" and "300…" are the same person.
+      if (digits && (phoneMatches(c.phone, s) || (c.phone || '').replace(/\D/g, '').includes(digits))) return true;
       const addr = primaryAddress(c).toLowerCase();
       if (addr.includes(s)) return true;
       return false;

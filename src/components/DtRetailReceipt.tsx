@@ -27,6 +27,7 @@ import { discountLineTitle, variantNote } from '@/lib/billLabels';
 import { ReceiptCodesSlot } from '@/components/ReceiptCodes';
 import { FONT_STACKS, ITEM_TABLE_CSS } from '@/components/premiumShared';
 import type { CartItem, Order, RestaurantSettings } from '@/lib/types';
+import { timeCycle } from '@/lib/timeFormat';
 import {
   amountInWords,
   getPremiumTemplate,
@@ -117,7 +118,7 @@ function tableText(order: Order): string {
 
 function dateTime(d: Date): string {
   const date = d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  const time = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+  const time = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', ...timeCycle() });
   return `${date} ${time}`;
 }
 

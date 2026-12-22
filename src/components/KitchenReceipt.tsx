@@ -13,6 +13,7 @@ import { resolveSlipMargin } from '@/lib/slipMargins';
 import { beginThermalPrintDomSession, getEffectiveReceiptMargins, getThermalPaperWidthMicrons, getThermalPrintJobHeightMm, shouldUsePrinterDefaultPageSize, waitForThermalPrintLayout } from '@/lib/thermal-print';
 import { StandardInfoGrid, StandardInfoRows, getOrderTypeLabel } from '@/lib/standardOrderInfo';
 import { variantNote } from '@/lib/billLabels';
+import { timeCycle } from '@/lib/timeFormat';
 
 interface Props {
   order: Order;
@@ -389,7 +390,7 @@ export default function KitchenReceipt({ order: rawOrder, settings, showPrintBut
   }, [autoPrint]);
 
   const now = new Date(order.createdAt);
-  const time = now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' });
+  const time = now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit', ...timeCycle() });
   const date = now.toLocaleDateString('en-PK');
   const totalItems = order.items.reduce((s, i) => s + i.quantity, 0);
 
@@ -930,7 +931,7 @@ export default function KitchenReceipt({ order: rawOrder, settings, showPrintBut
 
   const fmtT = (iso?: string) => {
     if (!iso) return '';
-    try { return new Date(iso).toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; }
+    try { return new Date(iso).toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit', ...timeCycle() }); } catch { return ''; }
   };
 
   const updateBanner = updateMode ? (
@@ -1115,7 +1116,7 @@ export function KitchenReceiptBody({ order, settings }: { order: Order; settings
   const showDateTime = settings.kotShowDateTime !== false;
 
   const now = new Date(order.createdAt);
-  const time = now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' });
+  const time = now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit', ...timeCycle() });
   const date = now.toLocaleDateString('en-PK');
   const totalItems = order.items.reduce((s, i) => s + i.quantity, 0);
 

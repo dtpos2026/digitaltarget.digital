@@ -169,7 +169,7 @@ export default function SuperAdminMessages({ clients }: Props) {
   useEffect(() => {
     if (!selected) { setPhone(''); return; }
     const tid = selected;
-    void markRead(tid, 'admin').then(ok => {
+    void markRead(tid, 'admin', (all[tid] || []).filter(m => m.from === 'owner' && !m.read).length).then(ok => {
       if (ok) {
         // The server confirmed: show it NOW instead of waiting for the realtime echo.
         setAll(prev => {

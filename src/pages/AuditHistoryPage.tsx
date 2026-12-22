@@ -20,6 +20,7 @@ import { getOrders } from '@/lib/store';
 import { getBlockedCustomers, getBlockedLocations, onBlocklistChange } from '@/lib/blocklist';
 import type { Order, OrderEditLog, OrderEditAction } from '@/lib/types';
 import { PageTitle } from '@/components/layout/PageFrame';
+import { timeCycle } from '@/lib/timeFormat';
 
 type ExtendedAction =
   | OrderEditAction
@@ -378,7 +379,7 @@ export default function AuditHistoryPage() {
                     onClick={() => order && setSelectedOrder(order)}
                   >
                     <td className="p-2.5 text-muted-foreground whitespace-nowrap">
-                      {new Date(e.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                      {new Date(e.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', ...timeCycle() })}
                     </td>
                     <td className="p-2.5 font-bold text-primary">
                       {e.orderNumber != null

@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card';
 import { MapPin, RefreshCw, Route } from 'lucide-react';
 import { fetchLocationHistory, type StaffPoint } from '@/lib/staffLocation';
 import { PageTitle } from '@/components/layout/PageFrame';
+import { timeCycle } from '@/lib/timeFormat';
 
 function isoDay(d: Date) { return d.toISOString().slice(0, 10); }
 
@@ -52,7 +53,7 @@ export default function StaffLocationHistoryPage() {
       lng: s.last.lng,
       title: s.name,
       color: s.last.userRole === 'rider' ? 'green' : 'blue',
-      popupHtml: `<b>${s.name}</b><br/>${s.role || 'staff'}<br/>Last seen: ${new Date(s.last.recordedAt).toLocaleTimeString()}<br/>Points: ${s.count}`,
+      popupHtml: `<b>${s.name}</b><br/>${s.role || 'staff'}<br/>Last seen: ${new Date(s.last.recordedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', ...timeCycle() })}<br/>Points: ${s.count}`,
     })), [staff, selected]);
 
   const polylines: MapPolyline[] = useMemo(() => {

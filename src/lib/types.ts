@@ -660,6 +660,11 @@ export interface RestaurantSettings {
   currencyCode?: string;
   /** Country label shown in settings — informational, drives nothing. */
   countryName?: string;
+  /**
+   * v1.154.0 — how every clock, bill and board prints the time: '12h' (05:30 pm) or '24h' (17:30).
+   * Unset means 12-hour. Read through lib/timeFormat, never directly.
+   */
+  timeFormat?: '12h' | '24h';
   phone1: string;
   phone2: string;
   marketingFooter?: string;

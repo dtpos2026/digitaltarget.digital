@@ -9,6 +9,7 @@ import {
   AdminPlan, fetchAdminPlans, createAdminPlan, updateAdminPlan, deleteAdminPlan,
 } from '@/lib/adminPlans';
 import { formatRs } from '@/lib/billing';
+import { useBackdropClose } from '@/lib/useBackdropClose';
 
 export default function PlansManager() {
   const [items, setItems] = useState<AdminPlan[]>([]);
@@ -120,6 +121,12 @@ function PlanForm({ initial, onClose, onSaved }: { initial: AdminPlan | null; on
   const [active, setActive] = useState(initial?.active ?? true);
   const [saving, setSaving] = useState(false);
 
+  const dirty = !saving && (name !== (initial?.name || '') || maxDevices !== (initial?.maxDevices ?? 1)
+    || monthlyRs !== (initial?.monthlyRs ?? 2000) || yearlyRs !== (initial?.yearlyRs ?? 20000)
+    || featureInput.trim() !== '' || JSON.stringify(features) !== JSON.stringify(initial?.features || [])
+    || active !== (initial?.active ?? true));
+  const { backdropProps, requestClose } = useBackdropClose(dirty, onClose);
+
   const addFeature = () => {
     const v = featureInput.trim();
     if (!v) return;
@@ -140,14 +147,14 @@ function PlanForm({ initial, onClose, onSaved }: { initial: AdminPlan | null; on
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" {...backdropProps}>
       <div className="bg-card border rounded-xl shadow-2xl max-w-md w-full p-5 space-y-3 max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h3 className="font-extrabold text-lg flex items-center gap-2">
             <Layers className="h-5 w-5 text-violet-600" />
             {initial ? 'Edit Plan' : 'New Plan'}
           </h3>
-          <Button size="sm" variant="ghost" onClick={onClose}><X className="h-4 w-4" /></Button>
+          <Button size="sm" variant="ghost" onClick={requestClose} aria-label="Close"><X className="h-4 w-4" /></Button>
         </div>
         <div>
           <label className="text-[10px] uppercase font-bold text-muted-foreground">Plan Name *</label>
@@ -190,7 +197,7 @@ function PlanForm({ initial, onClose, onSaved }: { initial: AdminPlan | null; on
           <input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} /> Active
         </label>
         <div className="flex gap-2 justify-end">
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={requestClose}>Cancel</Button>
           <Button onClick={save} disabled={saving} className="bg-violet-600 hover:bg-violet-700 text-white">
             <Check className="h-4 w-4 mr-1" /> {saving ? 'Saving…' : (initial ? 'Update' : 'Create')}
           </Button>

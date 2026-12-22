@@ -23,9 +23,10 @@ import { useThemeId, useUiStyle } from '@/lib/uiStyle';
 import { isRefinedTheme } from '@/lib/uiThemes';
 import RefinedPickupBoard from '@/components/pickup/RefinedPickupBoard';
 import { groupPickups, isPickupOrder, pickupDueAt as pickupReadyAt } from '@/lib/pickupBoard';
+import { timeCycle } from '@/lib/timeFormat';
 
 function fmtClock(ms: number) {
-  return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', ...timeCycle() });
 }
 
 export default function PickupOrdersPage() {

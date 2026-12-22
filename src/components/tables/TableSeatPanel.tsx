@@ -12,6 +12,7 @@ import {
 import { addReservation, getReservations, setReservationStatus } from '@/lib/tableReservations';
 import type { DiningTable, TableReservation } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { timeCycle } from '@/lib/timeFormat';
 
 interface Props {
   table: DiningTable;
@@ -22,7 +23,7 @@ interface Props {
 }
 
 const PREVIEW = { ...DEFAULT_FLOOR_SETTINGS, tileSize: 132, showChairs: true, showGuests: true, showTimer: false, showAmount: false };
-const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit', ...timeCycle() });
 
 export default function TableSeatPanel({ table, guests, onGuests, onSeat }: Props) {
   const [tab, setTab] = useState<'seat' | 'book'>('seat');

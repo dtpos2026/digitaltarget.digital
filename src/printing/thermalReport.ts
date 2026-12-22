@@ -27,6 +27,7 @@ import { loadPrinterSettings, resolvePrinterForRole } from '@/lib/printerSetting
 import { wantsRaw } from '@/printing/printMode';
 import { resolveSlipMargin } from '@/lib/slipMargins';
 import { getDeviceId } from '@/lib/tenant';
+import { timeCycle } from '@/lib/timeFormat';
 
 export type ReportBlock =
   | { kind: 'section'; title: string }
@@ -70,7 +71,7 @@ export function currencySymbol(): string {
 export function reportTime(d: Date | number | string = new Date()): string {
   const t = d instanceof Date ? d : new Date(d);
   if (!Number.isFinite(t.getTime())) return '-';
-  return t.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  return t.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', ...timeCycle() });
 }
 
 // ---------- HTML ----------

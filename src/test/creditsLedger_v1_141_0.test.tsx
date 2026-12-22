@@ -53,8 +53,10 @@ describe('the rules', () => {
   });
 
   it('customers, biggest debt first, settled ones last; the oldest bill that is STILL owed sets the age', () => {
-    const now = Date.now();
-    const list = creditCustomers(ORDERS() as any, PAYMENTS() as any, now);
+    // The bills' ages are read from the clock when ORDERS() runs, so `now` must be read AFTER it: taken before, a millisecond tick
+    // between the two made a 12-day-old bill 11.99999 days old and floor() gave 11 (failed 1 run in ~2).
+    const orders = ORDERS(); const payments = PAYMENTS(); const now = Date.now();
+    const list = creditCustomers(orders as any, payments as any, now);
     expect(list.map(c => [c.name, c.owes])).toEqual([['Bilal Hussain', 25600], ['Ahmed Raza', 42000], ['Sara Khan', 33800], ['Usman Ali', 9200], ['Hina Malik', 0]].sort((a, b) => (b[1] as number) - (a[1] as number)));
     const ahmed = list.find(c => c.name === 'Ahmed Raza')!;
     expect(ahmed.bills.map(b => b.order.orderNumber)).toEqual([988, 1002]);      // oldest first

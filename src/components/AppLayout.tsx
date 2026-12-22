@@ -39,6 +39,7 @@ import ModernHeader from '@/components/shell/ModernHeader';
 import ModuleLauncher from '@/components/shell/ModuleLauncher';
 import { useThemeId, useUiLook, useUiStyle } from '@/lib/uiStyle';
 import { toast } from 'sonner';
+import { timeCycle } from '@/lib/timeFormat';
 
 
 const ICON_MAP = {
@@ -337,7 +338,7 @@ function HeaderClock() {
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
-  const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', ...timeCycle() });
   const date = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   return (
     <div className="hidden md:flex items-center gap-2 bg-muted/50 rounded-md px-2 py-1">

@@ -10,6 +10,7 @@ import { Order } from '@/lib/types';
 import { DELIVERY_STAGE_LABEL } from '@/lib/delivery';
 import { ENABLE_REDUNDANT_ORDER_POLL } from '@/lib/featureFlags';
 import { PageTitle } from '@/components/layout/PageFrame';
+import { timeCycle } from '@/lib/timeFormat';
 
 const STAGE_COLOR: Record<string, string> = {
   pending: '#94a3b8',
@@ -109,7 +110,7 @@ export default function LiveRidersMapPage() {
           ${r?.phone ? `📞 ${escape(r.phone)}<br/>` : ''}
           ${o ? `Order #${o.orderNumber} · ${DELIVERY_STAGE_LABEL[o.deliveryStatus || 'pending']}<br/>` : ''}
           ${o?.delivery?.etaMinutes ? `ETA: ${o.delivery.etaMinutes} min · ${o.delivery.distanceKm?.toFixed(1)} km<br/>` : ''}
-          <span style="color:#64748b;font-size:10px">${pos.t ? new Date(pos.t).toLocaleTimeString() : ''}</span>
+          <span style="color:#64748b;font-size:10px">${pos.t ? new Date(pos.t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', ...timeCycle() }) : ''}</span>
         </div>`,
       });
     });

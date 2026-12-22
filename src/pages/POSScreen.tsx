@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import CategoryGridDialog from '@/components/pos/CategoryGridDialog';
 import {
-  Category, MenuItem, CartItem, OrderType, Order, PaymentMethod,
+  Category, MenuItem, CartItem, OrderType, Order, PaymentMethod, CustomerProfile,
 } from '@/lib/types';
 import {
   getCategories, getMenuItems, getSettings, getOrders,
@@ -34,6 +34,7 @@ import { useSearchParams } from '@/lib/hash-router';
 import { getProvinces, getCitiesOf, getAreasOf } from '@/lib/pakistan-areas';
 import { getDeals } from '@/lib/blink-modules';
 import CustomerAutocomplete from '@/components/CustomerAutocomplete';
+import CustomerLookup from '@/components/CustomerLookup';
 import LocationCapture from '@/components/LocationCapture';
 // Phase-1: lazy-load PaymentDialog (heavy child — only mounted on checkout)
 const PaymentDialog = lazy(() => import('@/components/PaymentDialog'));
@@ -53,6 +54,7 @@ import { useRestrictedAction } from '@/components/RestrictedActionGate';
 import { logStaffAction } from '@/lib/staffAudit';
 import { computeBillTotals } from '@/lib/taxEngine';
 import { primaryAddress } from '@/lib/customerAddress';
+import { timeCycle } from '@/lib/timeFormat';
 
 const DEALS_CATEGORY_ID = 'cat-deals';
 
@@ -327,6 +329,20 @@ export default function POSScreen() {
   const [showCash, setShowCash] = useState(false);
   const [showNote, setShowNote] = useState(false);
   const [showCust, setShowCust] = useState(false);
+
+  // v1.154.0 — fill the bill's customer fields from a saved customer. 'fill' (a number was recognised) only fills the
+  // boxes that are still empty, so a name the cashier already typed is never overwritten; 'replace' (picked from the list)
+  // takes the whole profile.
+  const applyCustomer = (c: CustomerProfile, mode: 'fill' | 'replace') => {
+    const fill = mode === 'fill';
+    setCustName(prev => (fill && prev ? prev : (c.name || prev)));
+    setCustPhone(prev => (fill && prev ? prev : (c.phone || prev)));
+    setCustAddress(prev => (fill && prev ? prev : (primaryAddress(c) || prev)));
+    if (c.province) setCustProvince(c.province);
+    if (c.city) setCustCity(prev => (fill && prev ? prev : c.city!));
+    if (c.area) setCustArea(prev => (fill && prev ? prev : c.area!));
+    if (c.lat != null && c.lng != null) { setCustLat(prev => (fill && prev != null ? prev : c.lat)); setCustLng(prev => (fill && prev != null ? prev : c.lng)); setCustLocAt(prev => (fill && prev ? prev : c.locationCapturedAt)); }
+  };
   const [showMore, setShowMore] = useState(false);
   // v1.81.0 — the offline POS's layout engine (lib/posLayout.ts). It measures the POS area and decides the product
   // columns, the category panel and the cart width. It only drives the Modern / DT Retail look; the Classic look keeps
@@ -1876,26 +1892,11 @@ export default function POSScreen() {
             </button>
           )}
           {(!refined || showCust || !!custName || !!custPhone) && (
-          <div className="flex gap-1.5">
-            <div data-pos-cust className="relative flex-1">
-              <User className="absolute left-1.5 top-1.5 h-3 w-3 text-muted-foreground" />
-              <Input
-                placeholder="Customer Name"
-                value={custName}
-                onChange={e => setCustName(e.target.value)}
-                className="h-6 text-[10px] pl-5 font-semibold"
-              />
-            </div>
-            <div data-pos-cust className="relative flex-1">
-              <Phone className="absolute left-1.5 top-1.5 h-3 w-3 text-muted-foreground" />
-              <Input
-                placeholder="Phone"
-                value={custPhone}
-                onChange={e => setCustPhone(e.target.value)}
-                className="h-6 text-[10px] pl-5 font-semibold"
-              />
-            </div>
-          </div>
+            <CustomerLookup
+              name={custName} phone={custPhone}
+              onName={setCustName} onPhone={setCustPhone}
+              onPick={applyCustomer}
+            />
           )}
         </div>
 
@@ -2486,27 +2487,12 @@ export default function POSScreen() {
           <div className="space-y-3">
             <CustomerAutocomplete
               mode="name" value={custName} onChange={setCustName}
-              onSelect={(c) => {
-                setCustName(c.name || ''); setCustPhone(c.phone || '');
-                setCustAddress(primaryAddress(c));
-                if (c.lat != null && c.lng != null) { setCustLat(c.lat); setCustLng(c.lng); setCustLocAt(c.locationCapturedAt); }
-                if (c.province) setCustProvince(c.province);
-                if (c.city) setCustCity(c.city);
-                if (c.area) setCustArea(c.area);
-                toast.success(`Loaded: ${c.name} (${c.totalOrders} orders)`);
-              }}
+              onSelect={(c) => { applyCustomer(c, 'replace'); toast.success(`Loaded: ${c.name} (${c.totalOrders} orders)`); }}
               placeholder="Customer Name (auto-suggest)"
             />
             <CustomerAutocomplete
               mode="phone" value={custPhone} onChange={setCustPhone}
-              onSelect={(c) => {
-                setCustName(c.name || ''); setCustPhone(c.phone || '');
-                setCustAddress(primaryAddress(c));
-                if (c.lat != null && c.lng != null) { setCustLat(c.lat); setCustLng(c.lng); setCustLocAt(c.locationCapturedAt); }
-                if (c.province) setCustProvince(c.province);
-                if (c.city) setCustCity(c.city);
-                if (c.area) setCustArea(c.area);
-              }}
+              onSelect={(c) => applyCustomer(c, 'replace')}
               placeholder="Phone (auto-suggest)"
             />
             <div className="grid grid-cols-3 gap-2">
@@ -2817,7 +2803,7 @@ export default function POSScreen() {
                           <Badge variant="secondary" className="capitalize text-[10px]">{order.orderType}</Badge>
                         </td>
                         <td className="py-2 px-2 text-muted-foreground">
-                          {new Date(order.createdAt).toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' })}
+                          {new Date(order.createdAt).toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit', ...timeCycle() })}
                         </td>
                         <td className="py-2 px-2 text-right font-bold text-primary">{screenAmount(order.grandTotal)}</td>
                         <td className="py-2 px-2">

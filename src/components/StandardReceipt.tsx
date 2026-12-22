@@ -17,6 +17,7 @@ import { discountLineTitle } from '@/lib/billLabels';
 import type { Order, RestaurantSettings } from '@/lib/types';
 import { applyReceiptTemplate } from '@/lib/receiptTemplates';
 import { ReceiptCodesSlot } from '@/components/ReceiptCodes';
+import { timeCycle } from '@/lib/timeFormat';
 
 const mono = "'Lucida Console','Consolas','Courier New',monospace";
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -90,7 +91,7 @@ export default function StandardReceipt({ order, settings: rawSettings }: Props)
   // the Date/Time line 6px wider than an 80mm slip.
   const created = new Date(order.createdAt);
   const dateStr = `${String(created.getDate()).padStart(2, '0')} ${MONTHS[created.getMonth()] || ''} ${created.getFullYear()}`;
-  const timeStr = new Date(order.createdAt).toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' });
+  const timeStr = new Date(order.createdAt).toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit', ...timeCycle() });
   const supportNo = (s.supportPhone || '0345-1873354') as string;
 
   return (

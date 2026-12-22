@@ -21,6 +21,7 @@ import StandardReceipt from '@/components/StandardReceipt';
 import { spacingNodeProps } from '@/lib/textSpacing';
 import { ReceiptCodesProvider, ReceiptCodesSlot, useReceiptCodes } from '@/components/ReceiptCodes';
 import { getBranches } from '@/lib/store';
+import { timeCycle } from '@/lib/timeFormat';
 
 const defaultStyle: ReceiptTextStyle = { font: 'default', size: 12, align: 'center', bold: true };
 const URDU_FONTS = ['Aseer Unicode', 'AA Sameer Armaa', 'Jameel Noori Nastaleeq', 'Jameel Noori Nastaleeq Regular'];
@@ -595,7 +596,7 @@ function useReceiptData(order: Order, settings: RestaurantSettings) {
   const rs = settings.receiptStyles || {};
   const totalQty = order.items.reduce((s, i) => s + i.quantity, 0);
   const dateStr = new Date(order.createdAt).toLocaleDateString('en-PK', { day: '2-digit', month: 'short', year: 'numeric' });
-  const timeStr = new Date(order.createdAt).toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const timeStr = new Date(order.createdAt).toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit', second: '2-digit', ...timeCycle() });
   const logoW = settings.logoWidth || 60;
   const logoH = settings.logoHeight || 60;
   const hasCustomerDetails = order.customer?.name || order.customer?.phone || order.customer?.address;

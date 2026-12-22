@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { formatTimeOfDay, getTimeFormat, timeCycle, type TimeFormat } from '@/lib/timeFormat';
 
 /**
  * The header's live clock. Its own component, so the once-a-second tick
@@ -9,11 +10,10 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** "05:06 pm" and "Wed, 07 Oct 2026" — the Espresso Orange header. */
-export function stackedClockText(d: Date): { time: string; date: string } {
-  const h = d.getHours();
+/** "05:06 pm" (or "17:06" when the restaurant chose 24-hour) and "Wed, 07 Oct 2026" — the Espresso Orange header. */
+export function stackedClockText(d: Date, format: TimeFormat = getTimeFormat()): { time: string; date: string } {
   return {
-    time: `${pad(h % 12 || 12)}:${pad(d.getMinutes())} ${h < 12 ? 'am' : 'pm'}`,
+    time: formatTimeOfDay(d, { format }),
     date: `${WEEKDAYS[d.getDay()]}, ${pad(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`,
   };
 }
@@ -24,7 +24,7 @@ export default function HeaderClock({ variant = 'classic' }: { variant?: 'classi
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
-  const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', ...timeCycle() });
   const date = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   if (variant === 'stacked') {
     const t = stackedClockText(now);

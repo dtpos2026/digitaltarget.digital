@@ -14,6 +14,7 @@ import { resolveSlipMargin } from '@/lib/slipMargins';
 import { loadPrintMargins } from '@/lib/printMargins';
 import { getDeviceId } from '@/lib/tenant';
 import { appendTokenEntry, getTokenSummary, todayKey } from '@/lib/tokenLedger';
+import { timeCycle } from './timeFormat';
 
 export type TokenTemplate =
   // Existing designs — kept so a shop that already picked one is unaffected.
@@ -240,7 +241,7 @@ function dtrSlipHtml(d: TokenSlipData, template: TokenTemplate, showTotal: boole
   const typeText = dtrOrderTypeLabel(d.orderType);
   const when = d.when || new Date();
   const dateText = when.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  const timeText = when.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+  const timeText = when.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', ...timeCycle() });
   const total = d.items.reduce((s, i) => s + (i.qty || 0), 0);
   const priced = !!o.showPrices && d.items.some(i => Number(i.amount) > 0);
   const amountSum = d.items.reduce((s, i) => s + (Number(i.amount) || 0), 0);
@@ -348,7 +349,7 @@ function dtrSlipHtml(d: TokenSlipData, template: TokenTemplate, showTotal: boole
 
 export function tokenSlipInnerHtml(d: TokenSlipData, template: TokenTemplate = 'classic', showTotal: boolean = true): string {
   const total = d.items.reduce((s, i) => s + (i.qty || 0), 0);
-  const when = (d.when || new Date()).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const when = (d.when || new Date()).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', ...timeCycle() });
   const logo = d.logo ? `<div style="text-align:center;margin-bottom:2px"><img src="${esc(d.logo)}" alt="" style="max-width:60%;max-height:60px;object-fit:contain;filter:grayscale(1) contrast(1.4)"/></div>` : '';
   const name = d.restaurantName ? `<div style="text-align:center;font-size:15px;font-weight:800">${esc(d.restaurantName)}</div>` : '';
   const dash = `<div style="border-top:1px dashed #000;margin:4px 0"></div>`;

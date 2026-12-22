@@ -24,6 +24,7 @@ import AdvancedFloorView from '@/components/tables/AdvancedFloorView';
 import { PageTitle } from '@/components/layout/PageFrame';
 import { useThemeId, useUiStyle } from '@/lib/uiStyle';
 import { isRefinedTheme } from '@/lib/uiThemes';
+import { timeCycle } from '@/lib/timeFormat';
 
 const statusConfig: Record<TableStatus, { label: string; emoji: string; border: string; bg: string; icon: string; badge: string; badgeText: string }> = {
   free: {
@@ -743,7 +744,7 @@ export default function TablesPage() {
                 )}
                 {!seated && lastSession && t.status === 'free' && (
                   <div className="text-[9px] mt-1 text-muted-foreground">
-                    Last: {fmtDuration(lastSession.durationMinutes)} · freed {new Date(lastSession.freedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}
+                    Last: {fmtDuration(lastSession.durationMinutes)} · freed {new Date(lastSession.freedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', ...timeCycle()})}
                   </div>
                 )}
               </button>

@@ -7,6 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { money } from '@/lib/currency';
 import type { Order } from '@/lib/types';
 import { activeTokens, historyTokens, statusWord, TOKEN_STATE_LABEL, tokenState, tokenStatusOf, type HistoryFilter } from '@/lib/tokenBoard';
+import { timeCycle } from '@/lib/timeFormat';
 
 export interface RefinedTokensProps {
   orders: Order[];
@@ -23,7 +24,7 @@ export interface RefinedTokensProps {
   onReset: () => void;
 }
 
-const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...timeCycle() });
 const label = (o: Order) => String(o.tokenLabel || o.tokenNumber || '');
 
 function ActionList({ o, p, close }: { o: Order; p: RefinedTokensProps; close: () => void }) {

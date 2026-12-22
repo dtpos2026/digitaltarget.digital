@@ -15,6 +15,7 @@ import { PageTitle } from '@/components/layout/PageFrame';
 import { useThemeId, useUiStyle } from '@/lib/uiStyle';
 import { isRefinedTheme } from '@/lib/uiThemes';
 import RefinedApprovalBoard from '@/components/approval/RefinedApprovalBoard';
+import { timeCycle } from '@/lib/timeFormat';
 
 const SOURCE_TABS: { key: OnlineSourceKey; label: string; Icon: typeof Globe }[] = [
   { key: 'website', label: 'Website', Icon: Globe },
@@ -26,7 +27,7 @@ const SOURCE_TABS: { key: OnlineSourceKey; label: string; Icon: typeof Globe }[]
 
 function fmtTime(iso?: string) {
   if (!iso) return '—';
-  try { return new Date(iso).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }); } catch { return iso; }
+  try { return new Date(iso).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short', ...timeCycle() }); } catch { return iso; }
 }
 
 function whatsappLink(phone: string, orderNo?: number) {

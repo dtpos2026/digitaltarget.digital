@@ -13,6 +13,7 @@ import DateTimeRangeFilter, { DateTimeRange } from '@/components/DateTimeRangeFi
 import { getCurrentBusinessDay } from '@/lib/businessDay';
 import { PageTitle } from '@/components/layout/PageFrame';
 import { BarChart3 as TitleIcon } from 'lucide-react';
+import { timeCycle } from '@/lib/timeFormat';
 
 function fmtMoney(n: number) {
   return 'Rs. ' + (n || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 });
@@ -179,7 +180,7 @@ export default function AdminSalesHistoryPage() {
           const d = new Date(o.createdAt);
           return [
             d.toLocaleDateString(),
-            d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', ...timeCycle() }),
             String(o.orderNumber ?? ''),
             o.orderType || '',
             o.tableName || '-',
@@ -218,7 +219,7 @@ export default function AdminSalesHistoryPage() {
         const d = new Date(o.createdAt);
         return [
           d.toLocaleDateString(),
-          d.toLocaleTimeString(),
+          d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', ...timeCycle() }),
           String(o.orderNumber ?? ''),
           (o.id?.slice(-6)) || '',
           o.orderType || '',
@@ -480,7 +481,7 @@ export default function AdminSalesHistoryPage() {
                 const d = new Date(o.createdAt);
                 return (
                   <tr key={o.id} className="border-b">
-                    <td className="py-1">{d.toLocaleDateString()} {d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
+                    <td className="py-1">{d.toLocaleDateString()} {d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', ...timeCycle() })}</td>
                     <td>{branchName(o.branchId)}</td>
                     <td>{o.orderNumber ?? '—'}</td>
                     <td className="capitalize">{o.orderType || ''}</td>

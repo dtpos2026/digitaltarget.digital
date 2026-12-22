@@ -10,6 +10,7 @@ import { fetchServiceCalls, ackServiceCall, type ServiceCall } from '@/lib/servi
 import OrderDetailDialog from '@/components/OrderDetailDialog';
 import type { Order } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { timeCycle } from '@/lib/timeFormat';
 
 const MAX = 20;
 const AUTO_CLEAR_MS = 30 * 60 * 1000; // keep 30 min
@@ -220,7 +221,7 @@ export default function HeaderNotificationBar() {
                       <div className="text-[10px] text-muted-foreground mt-0.5 italic">"{c.message}"</div>
                     )}
                     <div className="text-[10px] text-muted-foreground mt-0.5">
-                      {new Date(c.at).toLocaleTimeString()}
+                      {new Date(c.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', ...timeCycle() })}
                     </div>
                     <button
                       onClick={() => attendService(c.id)}
@@ -277,7 +278,7 @@ export default function HeaderNotificationBar() {
                         {ev.customerPhone ? ' · ' + ev.customerPhone : ''}
                       </div>
                       <div className="text-[10px] text-amber-700 mt-0.5">
-                        {money(ev.total)} · {new Date(ev.at).toLocaleTimeString()}
+                        {money(ev.total)} · {new Date(ev.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', ...timeCycle() })}
                       </div>
                       <div className="text-[10px] text-primary mt-0.5 font-semibold">
                         Click to preview →

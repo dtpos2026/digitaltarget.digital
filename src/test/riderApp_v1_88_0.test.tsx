@@ -157,8 +157,8 @@ describe('the rider\'s record', () => {
   });
 
   it('times, initials, the problem message and the map link', () => {
-    expect(whenDelivered(ago(30), NOW)).toBe('15:00');
-    expect(whenDelivered(ago(30), NOW, true)).toBe('Today 15:00');
+    expect(whenDelivered(ago(30), NOW)).toBe('03:00 pm');   // v1.154.0 — 12-hour by default; 24-hour when the restaurant chooses it
+    expect(whenDelivered(ago(30), NOW, true)).toBe('Today 03:00 pm');
     expect(whenDelivered(ago(60 * 24 * 5), NOW)).toBe('30 Oct');
     expect(initials('Hamza Ali')).toBe('HA');
     expect(initials(' bilal ')).toBe('B');
@@ -356,7 +356,7 @@ describe('DT Rider, the screens', () => {
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Rider app' })).getByRole('button', { name: /Orders/ }));
     expect(screen.getByRole('tab', { name: 'Mine (2)' })).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(screen.getByRole('tab', { name: 'History' }));
-    await waitFor(() => expect(document.querySelector('[data-rider-record="done1"]')).toHaveTextContent('Today 14:00'));
+    await waitFor(() => expect(document.querySelector('[data-rider-record="done1"]')).toHaveTextContent('Today 02:00 pm'));
     expect(document.querySelector('[data-rider-record="done2"]')).toHaveTextContent('3 Nov');
 
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Rider app' })).getByRole('button', { name: /Record/ }));

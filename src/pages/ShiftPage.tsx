@@ -33,6 +33,7 @@ import { getAllHistoricalOrders } from '@/lib/orderArchive';
 import { buildCashDrawerReport, formatShiftDuration, ordersInShift, type Shift } from '@/lib/shifts';
 import { money } from '@/lib/currency';
 import { PageTitle } from '@/components/layout/PageFrame';
+import { timeCycle } from '@/lib/timeFormat';
 
 export default function ShiftPage() {
   const [tick, setTick] = useState(0);
@@ -134,7 +135,7 @@ export default function ShiftPage() {
     return (
       <div className="space-y-4 p-4 lg:p-6" data-shift-screen>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <PageTitle icon={Wallet} subtitle={shift ? `${shift.staffName} · opened ${new Date(shift.openedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : 'No shift is open on this till'}>Shift &amp; cash drawer</PageTitle>
+          <PageTitle icon={Wallet} subtitle={shift ? `${shift.staffName} · opened ${new Date(shift.openedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...timeCycle() })}` : 'No shift is open on this till'}>Shift &amp; cash drawer</PageTitle>
           {shift && (
             <div className="flex items-center gap-2">
               <Button variant="outline" className="h-11 rounded-xl px-4" onClick={() => setMoveOpen(true)} data-shift-cash-move><ArrowLeftRight className="mr-2 h-4 w-4" /> Cash in / out</Button>

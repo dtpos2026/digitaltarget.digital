@@ -10,6 +10,7 @@ import { money } from '@/lib/currency';
 import { toast } from 'sonner';
 import { Package, Bike, Utensils, X, BellRing } from 'lucide-react';
 import { onReady, type ReadyEvent } from '@/lib/readyNotify';
+import { timeCycle } from '@/lib/timeFormat';
 
 function playBeep(strong = false) {
   try {
@@ -108,7 +109,7 @@ export default function ReadyNotificationBus() {
             <div className="text-[11px] text-muted-foreground truncate">
               {ev.customerName || 'Walk-in'}{ev.customerPhone ? ' · ' + ev.customerPhone : ''}
             </div>
-            <div className="text-[10px] text-amber-700 mt-0.5">{money(ev.total)} · {new Date(ev.at).toLocaleTimeString()}</div>
+            <div className="text-[10px] text-amber-700 mt-0.5">{money(ev.total)} · {new Date(ev.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', ...timeCycle() })}</div>
           </div>
         ))}
       </div>

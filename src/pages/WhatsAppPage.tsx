@@ -13,6 +13,7 @@ import {
   type PendingWhatsApp, normalizePhone,
 } from '@/lib/whatsapp';
 import { PageTitle } from '@/components/layout/PageFrame';
+import { timeCycle } from '@/lib/timeFormat';
 
 function useQuery() {
   const { search, hash } = useLocation();
@@ -217,7 +218,7 @@ export default function WhatsAppPage() {
                 <div className="flex items-center justify-between">
                   <span className="font-semibold">{item.customerName || item.phone}</span>
                   <span className="text-muted-foreground text-[10px]">
-                    {new Date(item.createdAt).toLocaleTimeString()}
+                    {new Date(item.createdAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', ...timeCycle() })}
                   </span>
                 </div>
                 <p className="text-muted-foreground line-clamp-2 whitespace-pre-line">{item.message}</p>

@@ -17,6 +17,7 @@ import { addItem, addMade, reconcile, setLine, sheetFromPlan, sheetId, totals, t
 import ReportActions from '@/components/ReportActions';
 import type { ReportDoc } from '@/lib/reportExport';
 import { cn } from '@/lib/utils';
+import { timeCycle } from '@/lib/timeFormat';
 
 const sameSheet = (a: ProductionSheet | null, b: ProductionSheet | null) => JSON.stringify(a?.lines ?? null) === JSON.stringify(b?.lines ?? null);
 
@@ -96,7 +97,7 @@ export default function ProductionSheetPanel() {
             <Badge variant="outline">Sold {tot.sold}</Badge>
             <Badge variant="outline" data-sheet-waste>{tot.wastePct === null ? 'Unsold —' : `Unsold ${tot.wastePct}%`}</Badge>
             {tot.counted > 0 && <Badge variant={tot.gap > 0 ? 'destructive' : 'secondary'} data-sheet-gap>{tot.gap > 0 ? `${tot.gap} pieces unaccounted` : tot.gap < 0 ? `${-tot.gap} more on the shelf than expected` : 'Everything accounted for'}</Badge>}
-            {saved && <span className="text-[11px] text-muted-foreground">Saved {new Date(saved.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}{saved.updatedBy ? ` by ${saved.updatedBy}` : ''}</span>}
+            {saved && <span className="text-[11px] text-muted-foreground">Saved {new Date(saved.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', ...timeCycle() })}{saved.updatedBy ? ` by ${saved.updatedBy}` : ''}</span>}
           </div>
 
           <Table data-sheet-table>

@@ -15,6 +15,7 @@ import { exportClientsToExcel, exportClientsToCSV, exportClientsToPDF } from '@/
 import { fbDb } from '@/lib/firebase';
 import { collection, getDocs } from 'firebase/firestore';
 import ClientBillingDialog from '@/components/ClientBillingDialog';
+import { useBackdropClose } from '@/lib/useBackdropClose';
 
 interface TenantLite {
   id: string;
@@ -246,6 +247,12 @@ function ContactForm({ initial, onClose, onSaved }: {
   const [notes, setNotes] = useState(initial?.notes || '');
   const [source, setSource] = useState(initial?.source || 'Facebook Ads');
   const [saving, setSaving] = useState(false);
+  // v1.154.0 — typed-but-unsaved text is never lost to a stray click (see useBackdropClose).
+  const dirty = !saving && (
+    name !== (initial?.name || '') || ownerName !== (initial?.ownerName || '') || phone !== (initial?.phone || '')
+    || city !== (initial?.city || '') || restaurantName !== (initial?.restaurantName || '') || address !== (initial?.address || '')
+    || notes !== (initial?.notes || '') || source !== (initial?.source || 'Facebook Ads'));
+  const { backdropProps, requestClose } = useBackdropClose(dirty, onClose);
 
   const save = async () => {
     if (!name.trim() && !restaurantName.trim()) {
@@ -268,14 +275,14 @@ function ContactForm({ initial, onClose, onSaved }: {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" {...backdropProps}>
       <div className="bg-card border rounded-xl shadow-2xl max-w-md w-full p-5 space-y-3 max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h3 className="font-extrabold text-lg flex items-center gap-2">
             <Users className="h-5 w-5 text-violet-600" />
             {initial ? 'Edit Contact' : 'Add Marketing Contact'}
           </h3>
-          <Button size="sm" variant="ghost" onClick={onClose}><X className="h-4 w-4" /></Button>
+          <Button size="sm" variant="ghost" onClick={requestClose} aria-label="Close"><X className="h-4 w-4" /></Button>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
@@ -319,7 +326,7 @@ function ContactForm({ initial, onClose, onSaved }: {
         </div>
 
         <div className="flex gap-2 justify-end">
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={requestClose}>Cancel</Button>
           <Button onClick={save} disabled={saving} className="bg-violet-600 hover:bg-violet-700 text-white">
             <Check className="h-4 w-4 mr-1" /> {saving ? 'Saving…' : (initial ? 'Update' : 'Add')}
           </Button>
@@ -340,6 +347,9 @@ function LinkDialog({ contact, tenants, onClose, onSaved }: {
   const [loadingDev, setLoadingDev] = useState(false);
   const [saving, setSaving] = useState(false);
   const [tenantQ, setTenantQ] = useState('');
+  const dirty = !saving && (linkedTenantId !== (contact.linkedTenantId || '')
+    || [...selectedDevs].sort().join(',') !== [...(contact.linkedDeviceIds || [])].sort().join(','));
+  const { backdropProps, requestClose } = useBackdropClose(dirty, onClose);
 
   useEffect(() => {
     if (!linkedTenantId) { setDevices([]); return; }
@@ -391,13 +401,13 @@ function LinkDialog({ contact, tenants, onClose, onSaved }: {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" {...backdropProps}>
       <div className="bg-card border rounded-xl shadow-2xl max-w-lg w-full p-5 space-y-3 max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h3 className="font-extrabold text-lg flex items-center gap-2">
             <Link2 className="h-5 w-5 text-violet-600" /> Link Restaurant & Devices
           </h3>
-          <Button size="sm" variant="ghost" onClick={onClose}><X className="h-4 w-4" /></Button>
+          <Button size="sm" variant="ghost" onClick={requestClose} aria-label="Close"><X className="h-4 w-4" /></Button>
         </div>
         <div className="text-[11px] text-muted-foreground">
           Contact: <strong>{contact.ownerName || contact.name}</strong> · {contact.restaurantName}
@@ -440,7 +450,7 @@ function LinkDialog({ contact, tenants, onClose, onSaved }: {
         )}
 
         <div className="flex gap-2 justify-end">
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={requestClose}>Cancel</Button>
           <Button onClick={save} disabled={saving} className="bg-violet-600 hover:bg-violet-700 text-white">
             <Check className="h-4 w-4 mr-1" /> {saving ? 'Saving…' : 'Save Link'}
           </Button>

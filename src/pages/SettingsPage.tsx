@@ -49,6 +49,7 @@ import { themes, getActiveTheme, setActiveTheme, ThemeId } from '@/lib/themes';
 import { getWhatsAppTemplates } from '@/lib/whatsapp';
 import { getTenantId, getTenantName } from '@/lib/tenant';
 import { uploadTenantImage } from '@/lib/storage';
+import { formatTimeOfDay } from '@/lib/timeFormat';
 
 /** One icon per Settings section, for the Modern left-hand list. */
 const SETTINGS_ICONS: Record<string, LucideIcon> = {
@@ -887,6 +888,30 @@ export default function SettingsPage() {
                 </p>
               );
             })()}
+          </div>
+          {/* ===== v1.154.0 — Time format: one choice for every clock, bill and board ===== */}
+          <div className="rounded-lg border p-3 space-y-2" data-testid="time-format-card">
+            <label className="text-xs font-bold flex items-center gap-1.5">🕒 Time format</label>
+            <div role="radiogroup" aria-label="Time format" className="grid grid-cols-2 gap-2">
+              {(['12h', '24h'] as const).map(f => {
+                const on = (settings.timeFormat === '24h' ? '24h' : '12h') === f;
+                return (
+                  <button
+                    key={f} type="button" role="radio" aria-checked={on} data-time-format={f}
+                    onClick={() => setSettings({ ...settings, timeFormat: f })}
+                    className={`rounded-md border px-3 py-2 text-left transition-colors ${on ? 'border-primary bg-primary/10' : 'hover:bg-muted'}`}
+                  >
+                    <div className="text-sm font-semibold">{f === '12h' ? '12-hour' : '24-hour'}</div>
+                    <div className="text-[11px] text-muted-foreground tabular-nums">
+                      Now: {formatTimeOfDay(new Date(), { format: f })}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              The clock, bills, kitchen tickets, token slips, reports and every list of orders show the time this way. It applies as soon as you choose.
+            </p>
           </div>
           <PrivacyCard />
           <div>

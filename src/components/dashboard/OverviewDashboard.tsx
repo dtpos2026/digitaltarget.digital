@@ -28,6 +28,7 @@ import PlanStatusWidget from '@/components/PlanStatusWidget';
 import { EmptyState, SectionCard, SegmentedControl } from '@/components/ui-kit';
 import { TONE_CLASS, type Tone } from '@/components/ui-kit/StatusBadge';
 import type { DashboardData, Range } from '@/pages/DashboardPage';
+import { timeCycle } from '@/lib/timeFormat';
 import {
   deliveryPoints, pctChange, periodWindows, peakBucket, rateBuckets, recentRows, sparkSeries, totalsIn,
   typeShares, type Metric, type PillTone, type RateMode,
@@ -288,7 +289,7 @@ export function RecentOrders({ orders }: { orders: DashboardData['orders'] }) {
                   </td>
                   <td className="max-w-[160px] truncate px-2 py-2.5">{r.customer}</td>
                   <td className="px-2 py-2.5 text-right font-bold tabular-nums">{rs(r.total)}</td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-muted-foreground">{new Date(r.when).toLocaleString('en-PK', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</td>
+                  <td className="whitespace-nowrap px-2 py-2.5 text-muted-foreground">{new Date(r.when).toLocaleString('en-PK', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', ...timeCycle() })}</td>
                   <td className="px-2 py-2.5"><span className={cn('inline-block rounded-full px-2.5 py-1 text-[11.5px] font-bold', PILL[r.status.tone])}>{r.status.label}</span></td>
                 </tr>
               ))}

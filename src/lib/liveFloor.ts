@@ -3,6 +3,7 @@
 // counter or a door looks like. No store, no network: the Tables page hands in the rows and writes back what this returns.
 // ============================================================
 import type { DiningTable, FloorFixture, FloorFixtureKind, TableReservation } from '@/lib/types';
+import { timeCycle } from './timeFormat';
 
 // ------------------------------------------------------------------ guests on chairs
 
@@ -54,7 +55,7 @@ export function nextBookingFor(tableId: string, list: TableReservation[] | undef
 
 export function bookingLabel(r: TableReservation, locale?: string): string {
   const t = new Date(r.at);
-  const time = Number.isNaN(t.getTime()) ? '—' : t.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+  const time = Number.isNaN(t.getTime()) ? '—' : t.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', ...timeCycle() });
   return `${time} · ${r.guests}`;
 }
 

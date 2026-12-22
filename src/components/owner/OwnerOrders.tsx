@@ -18,9 +18,10 @@ import { orderPdf, shareOrDownload } from '@/lib/ownerPdf';
 import { cn } from '@/lib/utils';
 import { Badge, Card, Empty, IconButton, PresetChips, ScreenHeader } from './ownerUi';
 import { OWNER_BASE, rs, useBranchVisibility, useLiveTick } from './ownerHooks';
+import { timeCycle } from '@/lib/timeFormat';
 
 const PAGE = 60;
-const when = (iso?: string) => { const t = iso ? new Date(iso) : null; return t && Number.isFinite(t.getTime()) ? t.toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' }) : ''; };
+const when = (iso?: string) => { const t = iso ? new Date(iso) : null; return t && Number.isFinite(t.getTime()) ? t.toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit', ...timeCycle() }) : ''; };
 const day = (iso?: string) => { const t = iso ? new Date(iso) : null; return t && Number.isFinite(t.getTime()) ? t.toLocaleDateString('en-PK', { day: 'numeric', month: 'short' }) : ''; };
 const initials = (s: string) => s.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
 

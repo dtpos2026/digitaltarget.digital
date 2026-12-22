@@ -13,6 +13,7 @@ import {
   type PendingWhatsApp, normalizePhone,
 } from '@/lib/whatsapp';
 import { cn } from '@/lib/utils';
+import { timeCycle } from '@/lib/timeFormat';
 
 /**
  * Persistent WhatsApp module. Mounted once in AppLayout — never unmounts.
@@ -266,7 +267,7 @@ export default function PersistentWhatsApp() {
               <Card key={item.id} className="p-2 text-[11px] space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold">{item.customerName || item.phone}</span>
-                  <span className="text-muted-foreground text-[10px]">{new Date(item.createdAt).toLocaleTimeString()}</span>
+                  <span className="text-muted-foreground text-[10px]">{new Date(item.createdAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', ...timeCycle() })}</span>
                 </div>
                 <p className="text-muted-foreground line-clamp-2 whitespace-pre-line">{item.message}</p>
                 <div className="flex gap-1 pt-1">

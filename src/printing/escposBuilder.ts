@@ -12,6 +12,7 @@ import { columnsOf } from './paperProfile';
 import { DEVELOPER_CREDIT } from '@/lib/displayTemplates';
 import { rawCodeBlocks } from './codeRaster';
 import type { CodePosition } from '@/lib/receiptCodes';
+import { timeCycle } from '@/lib/timeFormat';
 
 const ESC = 0x1b;
 const GS = 0x1d;
@@ -296,7 +297,7 @@ function money(n: number, sym: string): string {
 
 function when(iso?: string): string {
   const d = iso ? new Date(iso) : new Date();
-  return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit', ...timeCycle() });
 }
 
 /**
@@ -570,7 +571,7 @@ export function buildTokenBytes(data: TokenData, settings: RestaurantSettings, g
   const rname = data.restaurantName || s.name;
   if (rname) d.bold(true).line(rname).bold(false);
   d.bold(true).line('*** TANDOOR TOKEN ***').bold(false);
-  d.line(`Order #${data.orderNumber} · ${(data.when || new Date()).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}`);
+  d.line(`Order #${data.orderNumber} · ${(data.when || new Date()).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', ...timeCycle() })}`);
   d.left().rule();
 
   d.size(1, 2).bold(true);

@@ -1,4 +1,5 @@
 import { Order } from '@/lib/types';
+import { timeCycle } from './timeFormat';
 
 /**
  * Standardized order header info per business spec.
@@ -29,7 +30,7 @@ export function getStandardOrderFields(order: Order, opts: StandardFieldsOpts = 
   const { includeCustomer = true, includeInvoice = false, includeCustomerAddress = false } = opts;
   const now = new Date(order.createdAt);
   const date = now.toLocaleDateString('en-PK', { day: '2-digit', month: 'short', year: 'numeric' });
-  const time = now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' });
+  const time = now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit', ...timeCycle() });
 
   const fields: StandardField[] = [];
   fields.push({ label: 'Date', value: date });

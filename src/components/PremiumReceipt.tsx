@@ -18,6 +18,7 @@ import { ReceiptCodesSlot } from '@/components/ReceiptCodes';
 import DtRetailReceipt from '@/components/DtRetailReceipt';
 import { FONT_STACKS, ITEM_TABLE_CSS } from '@/components/premiumShared';
 import type { Order, RestaurantSettings, CartItem } from '@/lib/types';
+import { timeCycle } from '@/lib/timeFormat';
 import {
   getPremiumTemplate,
   loadCustomization,
@@ -227,7 +228,7 @@ export default function PremiumReceipt({ order, settings, templateId, customizat
   if (c.showOrderType) metaRows.push(['Type', orderTypeLabel(order)]);
   if (c.showDateTime) {
     metaRows.push(['Date', created.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })]);
-    metaRows.push(['Time', created.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' })]);
+    metaRows.push(['Time', created.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit', ...timeCycle() })]);
   }
   if (c.showTable && (order.tableName || order.tableLabel)) metaRows.push(['Table', String(order.tableName || order.tableLabel)]);
   if (c.showCashier && order.cashierName) metaRows.push(['Cashier', order.cashierName]);
@@ -240,7 +241,7 @@ export default function PremiumReceipt({ order, settings, templateId, customizat
     if (order.riderName) metaRows.push(['Rider', order.riderName]);
   }
   if (paidAt && c.showDateTime) {
-    metaRows.push(['Paid', paidAt.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' })]);
+    metaRows.push(['Paid', paidAt.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit', ...timeCycle() })]);
   }
 
   const renderMeta = () => {

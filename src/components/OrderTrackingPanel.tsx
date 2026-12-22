@@ -9,6 +9,7 @@ import { lazy, Suspense } from 'react';
 import { CheckCircle2, ChefHat, Package, Bike, Clock, PhoneCall } from 'lucide-react';
 import { trackingView, type LatLng, type TrackStepIcon } from '@/lib/trackingSteps';
 import type { Order } from '@/lib/types';
+import { timeCycle } from '@/lib/timeFormat';
 
 const DeliveryRouteMap = lazy(() => import('@/components/DeliveryRouteMap'));
 
@@ -48,7 +49,7 @@ export default function OrderTrackingPanel({ order, branch = null, mapHeight = 2
                     <p className={`text-sm font-bold ${s.done || isCurrent ? 'text-foreground' : 'text-muted-foreground'}`}>{s.label}</p>
                     {s.done && s.at && (
                       <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
-                        <Clock className="h-3 w-3" /> {new Date(s.at).toLocaleTimeString()}
+                        <Clock className="h-3 w-3" /> {new Date(s.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', ...timeCycle() })}
                       </p>
                     )}
                     {isCurrent && <p className="text-[10px] text-gold font-bold mt-0.5">In progress…</p>}

@@ -23,6 +23,7 @@ import {
   hasPrintableContent,
 } from '@/lib/thermal-print';
 import { resolvePageHeight } from '@/lib/printPageStrategy';
+import { timeCycle } from '@/lib/timeFormat';
 
 interface Props {
   order: Order;
@@ -51,7 +52,7 @@ export default function TokenSlip({
 
   const created = useMemo(() => new Date(order.createdAt), [order.createdAt]);
   const dateStr = created.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-  const timeStr = created.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+  const timeStr = created.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', ...timeCycle() });
   const totalQty = (order.items || []).reduce((s, i) => s + (i.quantity || 0), 0);
 
   const handlePrint = useCallback(async (): Promise<{ success: boolean; error?: string }> => {

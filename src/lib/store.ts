@@ -4375,6 +4375,7 @@ export function deleteWastage(id: string) { deleteEntity('wastages', id); }
 // CUSTOMER DATABASE (Phase 5)
 // ============================================================
 import { normalizePhone } from './whatsapp';
+import { findByPhone, historyFor, usualItem, isPlaceholderName, type HistoryRow } from './customerBook';
 
 export function getCustomers(): CustomerProfile[] { return loadData().customers || []; }
 export function saveCustomer(c: CustomerProfile) { saveEntity('customers', c); }
@@ -4442,11 +4443,58 @@ export function eraseCustomerPrivacyData(phone: string): { profileDeleted: boole
   return redactLocalByKey(phoneKey(phone));
 }
 
+/**
+ * v1.154.0 — a person is found by their NUMBER, however it was written. This used to compare the full digit string, so
+ * "0300-1234567" and "+92 300 1234567" were two strangers — a regular typed the way the last cashier did not
+ * autofill, and the next bill started a second profile with a fresh, empty history.
+ */
 export function findCustomerByPhone(phone?: string): CustomerProfile | undefined {
   if (!phone) return;
+  const list = loadData().customers || [];
+  const found = findByPhone(list, phone);
+  if (found) return found;
+  // Short numbers (a landline without its code) are not an identity by themselves; fall back to the exact old rule.
   const key = normalizePhone(phone) || phone.replace(/[^\d]/g, '');
   if (!key) return;
-  return (loadData().customers || []).find(c => c.id === key || c.phone.replace(/[^\d]/g, '') === key.replace(/[^\d]/g, ''));
+  return list.find(c => c.id === key || (c.phone || '').replace(/[^\d]/g, '') === key.replace(/[^\d]/g, ''));
+}
+
+/**
+ * v1.154.0 — what this number ordered, newest first: the live bills plus the ones Day Close has archived, so a
+ * customer who came in last month still has a history at the till.
+ */
+export function getCustomerHistory(phone: string, limit = 15): HistoryRow[] {
+  const byId = new Map<string, Order>();
+  try { for (const o of getArchivedOrdersSafe()) byId.set(o.id, o); } catch { /* the archive is optional */ }
+  for (const o of loadData().orders) byId.set(o.id, o);
+  return historyFor(Array.from(byId.values()), phone, limit);
+}
+
+/** The dish a number orders most, from the same history. */
+export function getCustomerUsualItem(phone: string): string | undefined {
+  const byId = new Map<string, Order>();
+  try { for (const o of getArchivedOrdersSafe()) byId.set(o.id, o); } catch { /* the archive is optional */ }
+  for (const o of loadData().orders) byId.set(o.id, o);
+  return usualItem(Array.from(byId.values()), phone);
+}
+
+/**
+ * v1.154.0 — send one customer profile to the restaurant's cloud.
+ *
+ * ROOT CAUSE of "the customer's details are not saved": upsertCustomerFromOrder() ended with
+ * `if (useFirestore()) cloudSaveItem('customers', …)`, and useFirestore() is FALSE on the Supabase backend — which is
+ * every restaurant now. So a customer made by a bill was written to THIS device only: never uploaded, never stamped, so
+ * a second till, a reinstalled app or a cleared browser knew nobody, and the totals / address a repeat bill added were
+ * not carried either. It now goes through the same path as every other record (deferred when offline).
+ *
+ * An Order Taker or Rider phone has a portal token and no table access; its customer travels with the order instead.
+ */
+function queueCustomerCloudSave(profile: CustomerProfile) {
+  if (!useCloudStore()) return;
+  if (shouldDeferCloudWrite()) { enqueueDeferredOp('customers', profile.id, 'set'); return; }
+  import('./portalData')
+    .then(m => { if (!m.hasPortalSession()) cloudSaveItem('customers', profile.id, profile); })
+    .catch(() => cloudSaveItem('customers', profile.id, profile));
 }
 
 /** Create or update a customer profile when an order is saved/paid. */
@@ -4463,7 +4511,9 @@ export function upsertCustomerFromOrder(order: Order, incrementTotals = true) {
   if (!d.customers) d.customers = [];
 
   const now = new Date().toISOString();
-  let profile = d.customers.find(c => c.id === key);
+  // v1.154.0 — by NUMBER, not by id: a customer that came down from the cloud (or from another till) carries the cloud's
+  // id, not the phone-shaped one, and matching on the id alone started a second, empty profile for a regular.
+  let profile = findByPhone(d.customers, phoneRaw) as CustomerProfile | undefined;
   if (!profile) {
     profile = {
       id: key,
@@ -4477,7 +4527,11 @@ export function upsertCustomerFromOrder(order: Order, incrementTotals = true) {
     };
     d.customers.push(profile);
   }
-  profile.name = profile.name || name;
+  // A real name replaces "Walk-in" / "Unnamed" (the till made the profile before the cashier knew it); a real name is
+  // never overwritten by a different one typed on a later bill — a family can share a number.
+  if (isPlaceholderName(profile.name) && !isPlaceholderName(name)) profile.name = name;
+  else profile.name = profile.name || name;
+  if (!Array.isArray(profile.addresses)) profile.addresses = [];
   if (address && !profile.addresses.includes(address)) profile.addresses.push(address);
 
   // Merge structured address fields (only fill empties)
@@ -4553,8 +4607,11 @@ export function upsertCustomerFromOrder(order: Order, incrementTotals = true) {
 
 
 
+  // Stamp it so a newer local copy wins the cloud merge, then send it (see queueCustomerCloudSave).
+  (profile as any)._updatedAt = Date.now();
   saveLocal(d);
-  if (useFirestore()) cloudSaveItem('customers', profile.id, profile);
+  emitDataChange('customers');
+  queueCustomerCloudSave(profile);
 }
 
 // ============================================================

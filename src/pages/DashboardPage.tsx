@@ -23,6 +23,7 @@ import { resolveDashboardLayout, setDashboardLayout, type DashboardLayout } from
 import { getCurrentScope, orderBelongsTo, listCashierUsers, getShiftStart, resetShift, filterCurrentShift } from '@/lib/cashierScope';
 import { getCurrentBusinessDay, getBusinessDayOffset, isInBusinessDay } from '@/lib/businessDay';
 import { toast } from 'sonner';
+import { timeCycle } from '@/lib/timeFormat';
 
 
 
@@ -647,7 +648,7 @@ export function businessDayFigures(allOrders: any[]) {
   const todaySum = allOrders.filter(o => isInBusinessDay(o.paidAt || o.createdAt, today)).reduce((s, o) => s + (o.grandTotal || 0), 0);
   const yesterdaySum = allOrders.filter(o => isInBusinessDay(o.paidAt || o.createdAt, yesterday)).reduce((s, o) => s + (o.grandTotal || 0), 0);
   const shift = filterCurrentShift(allOrders).reduce((s, o) => s + (o.grandTotal || 0), 0);
-  const fmt = (d: Date) => d.toLocaleString('en-PK', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const fmt = (d: Date) => d.toLocaleString('en-PK', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', ...timeCycle() });
   return { today, yesterday, todaySum, yesterdaySum, shift, fmt };
 }
 

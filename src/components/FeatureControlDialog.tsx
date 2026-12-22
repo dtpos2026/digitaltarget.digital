@@ -7,6 +7,7 @@ import { doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { X, RotateCcw, Save, ToggleLeft, ToggleRight, CheckCircle2, XCircle } from 'lucide-react';
 import { PAGES, GROUP_ORDER, type PageGroup } from '@/lib/permissions';
 import { getPlan, planAllowsFeature } from '@/lib/plans';
+import { useBackdropClose } from '@/lib/useBackdropClose';
 
 interface Props {
   tenantId: string;
@@ -22,6 +23,8 @@ export default function FeatureControlDialog({ tenantId, restaurantName, planId,
   const [saving, setSaving] = useState(false);
 
   const plan = getPlan(planId);
+  const dirty = !saving && JSON.stringify(Object.entries(draft).sort()) !== JSON.stringify(Object.entries(overrides || {}).sort());
+  const { backdropProps, requestClose } = useBackdropClose(dirty, onClose);
 
   // group pages
   const grouped: Record<PageGroup, typeof PAGES> = {
@@ -99,7 +102,7 @@ export default function FeatureControlDialog({ tenantId, restaurantName, planId,
   const overrideCount = Object.keys(draft).length;
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" {...backdropProps}>
       <div
         className="bg-card border rounded-2xl shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col"
         onClick={e => e.stopPropagation()}
@@ -114,7 +117,7 @@ export default function FeatureControlDialog({ tenantId, restaurantName, planId,
               {overrideCount > 0 && <span className="text-amber-600 font-semibold"> · {overrideCount} override(s)</span>}
             </p>
           </div>
-          <Button aria-label="Close" variant="ghost" size="icon" onClick={onClose}><X className="h-5 w-5" /></Button>
+          <Button aria-label="Close" variant="ghost" size="icon" onClick={requestClose}><X className="h-5 w-5" /></Button>
         </div>
 
         {/* Help banner */}
@@ -173,7 +176,7 @@ export default function FeatureControlDialog({ tenantId, restaurantName, planId,
             <RotateCcw className="h-4 w-4 mr-1" />Reset to plan defaults
           </Button>
           <div className="flex gap-2">
-            <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
+            <Button variant="ghost" size="sm" onClick={requestClose}>Cancel</Button>
             <Button size="sm" onClick={save} disabled={saving} className="bg-green-600 hover:bg-green-700 text-white">
               <Save className="h-4 w-4 mr-1" />{saving ? 'Saving…' : 'Save & Apply Live'}
             </Button>

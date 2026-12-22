@@ -26,6 +26,7 @@ import {
   type PrinterSettingsDoc,
 } from '@/lib/printerSettings';
 import { isElectron, printReceiptNative } from '@/lib/electron';
+import { timeCycle } from '@/lib/timeFormat';
 import {
   beginThermalPrintDomSession,
   waitForThermalPrintLayout,
@@ -166,7 +167,7 @@ export default function PrinterCalibrationPanel() {
         <div>|&lt;-------- LEFT edge check --------</div>
         <div style="text-align:right;">RIGHT edge check --------&gt;|</div>
         <div style="border-top:1px dashed #000;margin:4px 0;"></div>
-        <div style="text-align:center;">${new Date().toLocaleTimeString()}</div>
+        <div style="text-align:center;">${new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', ...timeCycle() })}</div>
       </div>`;
     document.body.appendChild(portal);
     const root = portal.querySelector('.print-receipt') as HTMLElement | null;

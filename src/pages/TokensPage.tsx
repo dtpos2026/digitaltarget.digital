@@ -31,6 +31,7 @@ import RefinedTokens from '@/components/tokens/RefinedTokens';
 import { tokenSubtitle } from '@/lib/tokenBoard';
 import { resetTokenCounter } from '@/lib/tokens';
 import { announceKitchenOrder, loadKitchenDisplay } from '@/lib/kitchenDisplay';
+import { timeCycle } from '@/lib/timeFormat';
 
 type Tab = 'today' | 'pending' | 'completed' | 'cancelled' | 'history';
 
@@ -280,7 +281,7 @@ function TokensPageInner() {
                   {showMoney && <td className="p-2 text-right font-bold">{money((o.grandTotal || 0))}</td>}
                   <td className="p-2">{o.cashierName || '—'}</td>
                   <td className="p-2 text-xs">
-                    {new Date(o.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}
+                    {new Date(o.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', ...timeCycle() })}
                   </td>
                   <td className="p-2 text-center">{statusBadge(o)}</td>
                   <td className="p-2">

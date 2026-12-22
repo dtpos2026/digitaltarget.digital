@@ -15,6 +15,7 @@ import { cancelTransfer, receiveTransfer, sendTransfer } from '@/lib/stockTransf
 import type { StockTransfer } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { rs, useLiveTick } from '@/components/owner/ownerHooks';
+import { timeCycle } from '@/lib/timeFormat';
 
 export interface TransferCaps {
   /** May this user act for the branch (send/cancel from it, receive into it)? */
@@ -29,7 +30,7 @@ const STATUS: Record<StockTransfer['status'], { label: string; cls: string }> = 
   received: { label: 'Received', cls: 'bg-green-100 text-green-800' },
   cancelled: { label: 'Cancelled', cls: 'bg-muted text-muted-foreground' },
 };
-const when = (iso?: string) => (iso ? new Date(iso).toLocaleString('en-PK', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
+const when = (iso?: string) => (iso ? new Date(iso).toLocaleString('en-PK', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', ...timeCycle() }) : '');
 
 function Sheet({ title, onClose, children, testId }: { title: string; onClose: () => void; children: React.ReactNode; testId: string }) {
   return (

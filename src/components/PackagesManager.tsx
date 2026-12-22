@@ -10,6 +10,7 @@ import {
   AdminPackage, fetchPackages, createPackage, updatePackage, deletePackage, packageTotal,
 } from '@/lib/packages';
 import { formatRs } from '@/lib/billing';
+import { useBackdropClose } from '@/lib/useBackdropClose';
 
 export default function PackagesManager() {
   const [items, setItems] = useState<AdminPackage[]>([]);
@@ -138,6 +139,11 @@ function PackageForm({ initial, onClose, onSaved }: {
   const [saving, setSaving] = useState(false);
 
   const total = (setupFee || 0) + (monthly || 0) * (duration || 0);
+  const dirty = !saving && (name !== (initial?.name || '') || setupFee !== (initial?.setupFeeRs ?? 10000)
+    || monthly !== (initial?.monthlyRs ?? 3000) || duration !== (initial?.durationMonths ?? 6)
+    || description !== (initial?.description || '') || featureInput.trim() !== ''
+    || JSON.stringify(features) !== JSON.stringify(initial?.includedFeatures || []) || active !== (initial?.active ?? true));
+  const { backdropProps, requestClose } = useBackdropClose(dirty, onClose);
 
   const addFeature = () => {
     const v = featureInput.trim();
@@ -170,14 +176,14 @@ function PackageForm({ initial, onClose, onSaved }: {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" {...backdropProps}>
       <div className="bg-card border rounded-xl shadow-2xl max-w-md w-full p-5 space-y-3" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h3 className="font-extrabold text-lg flex items-center gap-2">
             <Package className="h-5 w-5 text-violet-600" />
             {initial ? 'Edit Package' : 'New Package'}
           </h3>
-          <Button size="sm" variant="ghost" onClick={onClose}><X className="h-4 w-4" /></Button>
+          <Button size="sm" variant="ghost" onClick={requestClose} aria-label="Close"><X className="h-4 w-4" /></Button>
         </div>
 
         <div>
@@ -237,7 +243,7 @@ function PackageForm({ initial, onClose, onSaved }: {
         </div>
 
         <div className="flex gap-2 justify-end">
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={requestClose}>Cancel</Button>
           <Button onClick={save} disabled={saving} className="bg-violet-600 hover:bg-violet-700 text-white">
             <Check className="h-4 w-4 mr-1" /> {saving ? 'Saving…' : (initial ? 'Update' : 'Create')}
           </Button>

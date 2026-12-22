@@ -30,6 +30,7 @@ import { enqueueReceipt, enqueueKot, computeKotDiff, enqueueKotUpdate } from '@/
 import { makeEditLog } from '@/lib/orderHistory';
 import type { Order, CartItem, MenuItem, OrderEditAction } from '@/lib/types';
 import { PageTitle } from '@/components/layout/PageFrame';
+import { timeCycle } from '@/lib/timeFormat';
 
 const ACTION_LABEL: Record<OrderEditAction, string> = {
   CREATE: 'Created', ADD: 'Item Added', QTY_UP: 'Qty +', QTY_DOWN: 'Qty −',
@@ -485,7 +486,7 @@ export default function BillEditorPage() {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <Badge variant="outline" className="text-[9px]">{ACTION_LABEL[e.action] || e.action}</Badge>
                           <span className="text-[9px] text-muted-foreground">
-                            {new Date(e.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                            {new Date(e.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', ...timeCycle() })}
                           </span>
                         </div>
                         {(e.itemName || e.oldValue != null || e.newValue != null) && (

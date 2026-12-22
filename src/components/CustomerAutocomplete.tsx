@@ -14,9 +14,11 @@ interface Props {
   mode?: 'name' | 'phone';
   placeholder?: string;
   className?: string;
+  /** v1.154.0 — the small input the cart header uses (h-6 / 10px); the dropdown stays full size. */
+  compact?: boolean;
 }
 
-export default function CustomerAutocomplete({ value, onChange, onSelect, mode = 'name', placeholder, className }: Props) {
+export default function CustomerAutocomplete({ value, onChange, onSelect, mode = 'name', placeholder, className, compact }: Props) {
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -53,10 +55,10 @@ export default function CustomerAutocomplete({ value, onChange, onSelect, mode =
     <div ref={wrapRef} className={`relative ${className || ''}`}>
       <div className="relative">
         {mode === 'phone'
-          ? <Phone className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          : <UserIcon className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />}
+          ? <Phone className={compact ? 'absolute left-1.5 top-1.5 h-3 w-3 text-muted-foreground' : 'absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground'} />
+          : <UserIcon className={compact ? 'absolute left-1.5 top-1.5 h-3 w-3 text-muted-foreground' : 'absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground'} />}
         <Input
-          className="pl-8"
+          className={compact ? 'h-6 text-[10px] pl-5 font-semibold' : 'pl-8'}
           value={value}
           onChange={e => { onChange(e.target.value); setOpen(true); }}
           onFocus={() => setOpen(true)}

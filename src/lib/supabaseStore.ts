@@ -237,6 +237,27 @@ export function cloudId(localId: string): string {
 }
 
 /**
+ * v1.154.0 — a customer id that belongs to ONE restaurant.
+ *
+ * cloudId() hashes only the local id, and a customer's local id IS the phone number — so "0300 1234567" is the same
+ * primary key at every restaurant, and only the first one to save it can. The next restaurant's upsert hits another
+ * tenant's row, the row-level-security policy refuses it, and the customer never reaches the cloud (the till keeps it
+ * locally and shows an upload warning). Adding the restaurant to the hash gives each its own row; the unique
+ * (tenant, phone) rule still keeps one row per person per restaurant.
+ */
+export function restaurantScopedId(tenantId: string, localId: string): string {
+  return stableUuid(`${tenantId}:${localId}`);
+}
+
+/** Customers (by "tenant:localId") that the cloud refused under the shared id and now travel under the scoped one. */
+const scopedCustomerIds = new Set<string>();
+
+/** Did the database refuse this write because the row belongs to someone else (row-level security)? */
+export function isRowOwnedElsewhere(error: any): boolean {
+  return error?.code === '42501' || /row-level security|violates row-level/i.test(error?.message || '');
+}
+
+/**
  * The cloud value for a FOREIGN KEY column.
  *
  * ===== v1.25.19 — this used to be uuidOrNull(), and that silently broke =====
@@ -1324,7 +1345,19 @@ export async function sbSaveItem(col: string, id: string, data: any): Promise<vo
     if (b) row.branch_id = b;
   }
 
-  const { error } = await sb().from(table).upsert(row, { onConflict: 'id' });
+  // v1.154.0 — a customer's cloud id is derived from the PHONE alone, so the same number at two restaurants is the same
+  // primary key. The second restaurant's save is refused (the row is not its own). Once that is known for a customer,
+  // go straight to the restaurant-scoped id instead of failing first every time.
+  if (table === 'customers' && scopedCustomerIds.has(`${tenantId}:${id}`)) {
+    row.id = restaurantScopedId(tenantId, id);
+  }
+  let { error } = await sb().from(table).upsert(row, { onConflict: 'id' });
+  if (error && table === 'customers' && isRowOwnedElsewhere(error)) {
+    scopedCustomerIds.add(`${tenantId}:${id}`);
+    row.id = restaurantScopedId(tenantId, id);
+    ({ error } = await sb().from(table).upsert(row, { onConflict: 'id' }));
+    if (!error) return;
+  }
   if (error) {
     // ===== v1.26.0 — two devices, one natural key =====
     // Some tables carry a UNIQUE constraint besides the primary key:

@@ -11,6 +11,7 @@ import { Trash2, Plus, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { getBaseUnit, toBaseQty } from '@/lib/units';
 import { PageTitle } from '@/components/layout/PageFrame';
+import { timeCycle } from '@/lib/timeFormat';
 
 const REASONS: { value: WastageReason; label: string }[] = [
   { value: 'expired', label: 'Expired' },
@@ -123,7 +124,7 @@ export default function WastagePage() {
                 <tr><td colSpan={7} className="text-center py-8 text-muted-foreground">No wastage logged yet.</td></tr>
               ) : sorted.map((w, idx) => (
                 <tr key={w.id} className={`border-b hover:bg-accent/30 ${idx % 2 ? 'bg-muted/20' : ''}`}>
-                  <td className="py-2 px-3 text-muted-foreground text-xs">{new Date(w.date).toLocaleString('en-PK', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+                  <td className="py-2 px-3 text-muted-foreground text-xs">{new Date(w.date).toLocaleString('en-PK', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', ...timeCycle() })}</td>
                   <td className="py-2 px-3 font-semibold">{w.inventoryItemName}</td>
                   <td className="py-2 px-3 text-right">{w.quantity} {w.unit}</td>
                   <td className="py-2 px-3 text-center">

@@ -49,6 +49,7 @@ import { warmUpVoices } from '@/lib/speech';
 import { Volume2, VolumeX, Maximize2, ChefHat, CheckCircle2, Megaphone } from 'lucide-react';
 import LiveBillPanel from '@/components/LiveBillPanel';
 import { subscribeLiveBill, type LiveBill } from '@/lib/liveBill';
+import { timeCycle } from '@/lib/timeFormat';
 
 /** Orders the kitchen is still working on. */
 function isPreparing(o: Order): boolean {
@@ -260,7 +261,7 @@ export default function CustomerDisplayPage() {
         </div>
         <div className="ml-auto flex items-center gap-3 shrink-0">
           <div className="font-black tabular-nums" style={{ fontSize: scaledFont(2.5, template.typeScale, 1.2) }}>
-            {new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+            {new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...timeCycle() })}
           </div>
           <button onClick={() => setMuted(m => !m)}
                   className="p-3 rounded-lg"

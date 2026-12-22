@@ -8,6 +8,8 @@
 // exported function, imported by both, cannot drift.
 // ============================================================================
 
+import { MIN_PHONE_DIGITS, phoneTail } from './customerBook';
+
 export interface MergeResult {
   /** The reconciled collection. Tombstones are never included. */
   rows: any[];
@@ -79,10 +81,17 @@ export function mergeCollection(
 ): MergeResult {
   const byId = new Map<string, any>();
   const tombstoned = new Set<string>();
+  // v1.154.0 — a customer is the same person when the NUMBER is the same, whatever id each side gave the row. Two tills
+  // that each made "the same" customer, or a customer saved under the restaurant-scoped cloud id, used to appear twice.
+  const byPhone = new Map<string, any>();
   for (const r of remoteRows) {
     if (!r?.id) continue;
     if (r.deleted) { tombstoned.add(r.id); continue; }
     byId.set(r.id, r);
+    if (name === 'customers') {
+      const t = phoneTail(r.phone);
+      if (t.length >= MIN_PHONE_DIGITS && !byPhone.has(t)) byPhone.set(t, r);
+    }
   }
 
   const requeue: string[] = [];
@@ -93,7 +102,12 @@ export function mergeCollection(
     const cloudKey = cloudIdOf ? cloudIdOf(local.id) : local.id;
     if (tombstoned.has(local.id) || tombstoned.has(cloudKey)) continue;   // (1) deleted elsewhere
 
-    const remote = byId.get(local.id) ?? byId.get(cloudKey);
+    let remote = byId.get(local.id) ?? byId.get(cloudKey);
+    if (!remote && name === 'customers') {
+      const t = phoneTail(local.phone);
+      const same = t.length >= MIN_PHONE_DIGITS ? byPhone.get(t) : undefined;
+      if (same && byId.get(same.id) === same) remote = same;
+    }
     if (remote) {                                           // (2) both sides have it
       if (remote.id !== local.id) {
         // One record under two ids. Collapse to a single row, keeping the
@@ -136,8 +150,17 @@ export function mergeDelta(
 ): MergeResult & { changed: boolean } {
   if (!deltaRows.length) return { rows: localRows as any[], requeue: [], changed: false };
   const remoteIds = new Set<string>();
-  for (const r of deltaRows) if (r?.id) remoteIds.add(r.id);
-  const aboutDelta = (l: any) => !!l?.id && (remoteIds.has(l.id) || (!!cloudIdOf && remoteIds.has(cloudIdOf(l.id))));
+  const remotePhones = new Set<string>();
+  for (const r of deltaRows) {
+    if (!r?.id) continue;
+    remoteIds.add(r.id);
+    if (name === 'customers') { const t = phoneTail(r.phone); if (t.length >= MIN_PHONE_DIGITS) remotePhones.add(t); }
+  }
+  const aboutDelta = (l: any) => !!l?.id && (
+    remoteIds.has(l.id)
+    || (!!cloudIdOf && remoteIds.has(cloudIdOf(l.id)))
+    || (name === 'customers' && remotePhones.has(phoneTail(l.phone)))
+  );
   const subset = localRows.filter(aboutDelta);
   const untouched = localRows.filter(l => !aboutDelta(l));
   const { rows, requeue } = mergeCollection(name, deltaRows, subset, pendingIds, cloudIdOf);

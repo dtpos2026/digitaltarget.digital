@@ -6,6 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { money } from '@/lib/currency';
 import type { FoodpandaStatus, Order } from '@/lib/types';
 import { FP_ACTIVE, FP_LANES, fpLanes, fpRef, fpStatus, fpSubtitle, FP_NEXT, nextWord } from '@/lib/foodpandaBoard';
+import { timeCycle } from '@/lib/timeFormat';
 
 export interface RefinedFoodpandaProps {
   orders: Order[];
@@ -15,7 +16,7 @@ export interface RefinedFoodpandaProps {
   onSetStatus: (o: Order, s: FoodpandaStatus) => void;
 }
 
-const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...timeCycle() });
 
 function CardMenu({ o, p }: { o: Order; p: RefinedFoodpandaProps }) {
   const [open, setOpen] = useState(false);

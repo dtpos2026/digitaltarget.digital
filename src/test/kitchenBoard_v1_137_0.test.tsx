@@ -128,7 +128,7 @@ describe('the board under DT Refined', () => {
     expect(within(board).getAllByRole('tab').map(t => t.textContent)).toEqual(['All stations', 'Grill', 'Bar', 'Unassigned']);
     expect(within(board).getByRole('tab', { name: 'All stations' }).getAttribute('aria-selected')).toBe('true');
     expect(board.querySelector('[data-kb-live]')!.textContent).toMatch(/Live|Offline|waiting/);
-    expect(board.querySelector('[data-kb-clock]')!.textContent).toMatch(/^\d{2}:\d{2}$/);
+    expect(board.querySelector('[data-kb-clock]')!.textContent).toMatch(/^\d{2}:\d{2} (am|pm)$/);   // v1.154.0 — 12-hour is the default; 24-hour is the restaurant's choice (timeFormat test)
   });
 
   it('the three columns carry the tickets, with the counts; a bill that is done is not on the board', async () => {

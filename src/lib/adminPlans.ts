@@ -35,13 +35,24 @@ async function fetchPlansSupabase(): Promise<AdminPlan[]> {
   }));
 }
 
-function toDbPlan(d: Partial<AdminPlan>): Record<string, unknown> {
+/**
+ * v1.154.0 — the plan's `code` is the KEY restaurants point at (tenants.plan = 'basic'; the device-limit check looks the
+ * plan up by that code). It used to be re-derived from the NAME on every save, so renaming "Basic" to "Basic Plus" — or
+ * even saving a seeded plan whose code was not the slug of its name — changed the code, and every restaurant on that plan
+ * silently fell back to the default of one device. The code is now set ONCE, when the plan is created, and never sent on an
+ * update. A name with no letters or digits (Urdu, say) gets a generated code instead of an empty one.
+ */
+export function planCodeFor(name: string, now = Date.now()): string {
+  const slug = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return slug || `plan-${now.toString(36)}`;
+}
+
+export function toDbPlan(d: Partial<AdminPlan>, forCreate = false): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   if (d.id !== undefined) out.id = d.id;
   if (d.name !== undefined) {
     out.name = d.name;
-    // `code` is unique and required; derive it from the name when absent.
-    out.code = String(d.name).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    if (forCreate) out.code = planCodeFor(d.name);
   }
   if (d.maxDevices !== undefined) out.device_limit = d.maxDevices;
   if (d.monthlyRs !== undefined) out.price = d.monthlyRs;
@@ -62,7 +73,7 @@ export async function fetchAdminPlans(): Promise<AdminPlan[]> {
 export async function createAdminPlan(data: Omit<AdminPlan, 'id' | 'createdAt'>): Promise<string> {
   if (firestoreUnavailable()) {
     const { savePlan } = await import('./superAdminSupabase');
-    const saved = await savePlan(toDbPlan(data) as any);
+    const saved = await savePlan(toDbPlan(data, true) as any);
     return saved.id;
   }
   const ref = await addDoc(collection(fbDb(), 'adminPlans'), {
@@ -74,8 +85,14 @@ export async function createAdminPlan(data: Omit<AdminPlan, 'id' | 'createdAt'>)
 
 export async function updateAdminPlan(id: string, data: Partial<AdminPlan>): Promise<void> {
   if (firestoreUnavailable()) {
-    const { savePlan } = await import('./superAdminSupabase');
-    await savePlan({ ...toDbPlan(data), id } as any);
+    const { savePlan, listPlans } = await import('./superAdminSupabase');
+    const row: Record<string, unknown> = { ...toDbPlan(data), id };
+    // `features` is a jsonb the panel only partly owns — keep any key it does not edit instead of replacing the whole object.
+    if (row.features) {
+      const cur = (await listPlans()).find(p => p.id === id);
+      row.features = { ...((cur?.features as Record<string, unknown>) ?? {}), ...(row.features as Record<string, unknown>) };
+    }
+    await savePlan(row as any);
     return;
   }
   await updateDoc(doc(fbDb(), 'adminPlans', id), data as any);

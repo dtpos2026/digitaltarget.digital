@@ -7,6 +7,7 @@ import { getTenantId } from '@/lib/tenant';
 import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
 import { getPlan, effectiveDeviceLimit } from '@/lib/plans';
 import { tsToDate, daysUntil, isExpired } from '@/lib/billing';
+import { timeCycle } from '@/lib/timeFormat';
 
 export default function PlanStatusWidget() {
   const [info, setInfo] = useState<{
@@ -99,7 +100,7 @@ export default function PlanStatusWidget() {
           sub={info.expiry ? (expired ? `Expired ${Math.abs(expDays || 0)}d ago` : `${expDays}d left`) : 'Not set'} />
         <Cell icon={<CheckCircle2 className="h-3.5 w-3.5" />} label="Last Login"
           value={info.lastLogin ? info.lastLogin.toLocaleDateString() : '—'}
-          sub={info.lastLogin ? info.lastLogin.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+          sub={info.lastLogin ? info.lastLogin.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', ...timeCycle() }) : ''}
           tone="muted" />
       </div>
 

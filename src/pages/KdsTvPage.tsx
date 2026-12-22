@@ -10,6 +10,7 @@ import {
   type KitchenDisplayConfig,
 } from '@/lib/kitchenDisplay';
 import { templateVars, scaledFont, DEVELOPER_CREDIT } from '@/lib/displayTemplates';
+import { timeCycle } from '@/lib/timeFormat';
 
 function playBeep(urgent = false) {
   try {
@@ -349,7 +350,7 @@ export default function KdsTvPage() {
               it is showing, or a stale window looks like a live one. */}
           <div className="text-right leading-tight">
             <div className="font-black tabular-nums" style={{ fontSize: scaledFont(1.5, template.typeScale, 0.7) }}>
-              {new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+              {new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...timeCycle() })}
             </div>
             <div className="opacity-70 tabular-nums" style={{ fontSize: scaledFont(0.7, template.typeScale, 0.2) }}>
               {new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
