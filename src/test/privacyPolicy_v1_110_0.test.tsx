@@ -15,7 +15,7 @@ describe('privacy policy page', () => {
     expect(readFileSync('src/components/settings/PrivacyCard.tsx', 'utf8')).toContain('href="#/privacy"');
   });
   it('says what is kept, why, who sees it, how long, the customer’s choices and how it is protected — and that no card number is stored', () => {
-    expect(PRIVACY_SECTIONS.map(s => s.id)).toEqual(['what', 'why', 'share', 'long', 'rights', 'safe']);
+    expect(PRIVACY_SECTIONS.map(s => s.id)).toEqual(['what', 'why', 'share', 'offers', 'long', 'rights', 'safe']);
     render(<PrivacyPolicyPage />);
     const page = screen.getByTestId('privacy-policy').textContent || '';
     expect(page).toMatch(/does not keep your card number/i);

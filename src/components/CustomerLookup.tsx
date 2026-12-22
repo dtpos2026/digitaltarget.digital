@@ -5,6 +5,7 @@ import CustomerHistoryDialog from '@/components/CustomerHistoryDialog';
 import { findCustomerByPhone, onDataChange } from '@/lib/store';
 import { phoneTail, MIN_PHONE_DIGITS } from '@/lib/customerBook';
 import { money } from '@/lib/currency';
+import { CONSENT_QUESTION, consentKey, hasConsent, onConsentChange, setConsent } from '@/lib/marketingConsent';
 import type { CustomerProfile } from '@/lib/types';
 
 /**
@@ -27,6 +28,7 @@ export default function CustomerLookup({ name, phone, onName, onPhone, onPick }:
   const [tick, setTick] = useState(0);
   const [showHistory, setShowHistory] = useState(false);
   useEffect(() => onDataChange(c => { if (c === 'customers' || c === '*') setTick(t => t + 1); }), []);
+  useEffect(() => onConsentChange(() => setTick(t => t + 1)), []);
 
   const complete = phoneTail(phone).length >= 10;
   const known = useMemo(() => (phoneTail(phone).length >= MIN_PHONE_DIGITS ? findCustomerByPhone(phone) : undefined), [phone, tick]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -72,6 +74,19 @@ export default function CustomerLookup({ name, phone, onName, onPhone, onPick }:
           <UserPlus className="h-3 w-3 shrink-0" /> New customer — saved with this bill, and filled in automatically next time.
         </div>
       ) : null}
+
+      {/* v1.155.0 — the one question the cashier asks. Ticked = this number agreed to receive offers; unticked = withdrawn.
+          Nothing is shared with anyone unless the restaurant ALSO allows it in Settings (lib/marketingConsent). */}
+      {complete && consentKey(phone) && (
+        <label data-customer-consent className="flex cursor-pointer items-center gap-1.5 px-0.5 text-[10px] text-muted-foreground">
+          <input
+            type="checkbox" data-customer-consent-box className="h-3 w-3 accent-primary"
+            checked={hasConsent(phone)}
+            onChange={e => setConsent(phone, e.target.checked, { name: name || known?.name, city: known?.city, source: 'pos' })}
+          />
+          {CONSENT_QUESTION}
+        </label>
+      )}
 
       <CustomerHistoryDialog customer={known ?? null} open={showHistory && !!known} onOpenChange={setShowHistory} />
     </div>

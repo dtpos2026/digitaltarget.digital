@@ -24,6 +24,8 @@ const writeApplied = (s: Set<string>) => { try { localStorage.setItem(appliedKey
 export async function eraseEverywhere(phone: string) {
   const key = phoneKey(phone);
   const result = eraseCustomerPrivacyData(phone);
+  // v1.155.0 — a person who asked to be erased no longer receives offers, and is no longer on any list that can be shared.
+  try { void import('./marketingConsent').then(m => m.setConsent(phone, false)); } catch { /* nothing to withdraw */ }
   if (!key) return { ...result, marked: false };
   const h = await hashPhoneKey(key);
   const s = getSettings();
@@ -46,6 +48,7 @@ export async function applyPendingErasures(): Promise<number> {
     const at = byHash.get(h);
     if (at === undefined) continue;
     const r = redactLocalByKey(key, at);
+    try { void import('./marketingConsent').then(m => m.setConsent(key, false)); } catch { /* nothing to withdraw */ }
     if (r.profileDeleted || r.liveOrders || r.archivedOrders) removed++;
   }
   todo.forEach(e => applied.add(e.h));

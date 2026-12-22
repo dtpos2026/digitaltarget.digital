@@ -24,6 +24,8 @@ export const MIRRORED_KEYS = [
   // till, a blocked number can simply order from the next device.
   'pos-blocked-customers',
   'pos-blocked-locations',
+  // v1.155.0 — who agreed to receive offers (the restaurant's own list; Digital Target sees it only if the restaurant allows it).
+  'dt-marketing-consent',
 ] as const;
 export type MirroredKey = typeof MIRRORED_KEYS[number];
 

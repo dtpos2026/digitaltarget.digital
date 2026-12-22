@@ -665,6 +665,13 @@ export interface RestaurantSettings {
    * Unset means 12-hour. Read through lib/timeFormat, never directly.
    */
   timeFormat?: '12h' | '24h';
+  /**
+   * v1.155.0 — the restaurant lets Digital Target send offers / run campaigns to the customers who AGREED to receive them
+   * (lib/marketingConsent). Off unless the owner turns it on; a customer who never agreed is never shared, whatever this says.
+   */
+  marketingShareWithDT?: boolean;
+  /** When the owner last changed that switch (ISO) — shown to them, and kept for the record. */
+  marketingShareChangedAt?: string;
   phone1: string;
   phone2: string;
   marketingFooter?: string;
