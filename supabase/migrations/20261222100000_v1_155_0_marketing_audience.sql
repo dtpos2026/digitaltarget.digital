@@ -32,6 +32,11 @@ revoke all on public.admin_audience_log from public, anon;
 grant select on public.admin_audience_log to authenticated;
 grant all on public.admin_audience_log to service_role;
 
+-- Re-runnable: v1.156.0 (20261222110000) replaces these two with a richer return type, and Postgres will not CREATE OR REPLACE a
+-- function over one whose return type has since changed — so a second run starts from a clean slate.
+drop function if exists public.sa_marketing_audience(uuid, text, integer);
+drop function if exists public._sa_audience_rows(uuid, text, integer);
+
 -- The people who may be contacted: both yeses, active restaurant, not deleted, not blocked. Internal — no one can call it.
 create or replace function public._sa_audience_rows(p_tenant uuid, p_city text, p_limit integer)
  returns table(tenant_id uuid, restaurant text, city text, name text, phone text, address text, agreed_at timestamptz)

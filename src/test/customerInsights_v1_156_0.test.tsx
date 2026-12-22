@@ -397,6 +397,23 @@ describe('the customer map in the software', () => {
   });
 });
 
+describe('the one-paste deploy file', () => {
+  it('is exactly the two migrations, in order, so it cannot drift from what the tests pinned', () => {
+    const one = readFileSync('supabase/migrations/20261222100000_v1_155_0_marketing_audience.sql', 'utf8');
+    const two = readFileSync('supabase/migrations/20261222110000_v1_156_0_customer_insights.sql', 'utf8');
+    const all = readFileSync('docs/deploy/2026-12-22-v1_156_0-apply-in-sql-editor.sql', 'utf8');
+    expect(all).toContain(one);
+    expect(all).toContain(two);
+    expect(all.indexOf(one)).toBeLessThan(all.indexOf(two));
+    // running the paste twice (or after the first file alone) must not fail on "cannot change return type of existing function"
+    expect(one).toContain('drop function if exists public.sa_marketing_audience(uuid, text, integer);');
+    expect(one.indexOf('drop function if exists public._sa_audience_rows(uuid, text, integer);')).toBeLessThan(one.indexOf('create or replace function public._sa_audience_rows('));
+    expect(one.indexOf('drop function if exists public.sa_marketing_audience(uuid, text, integer);')).toBeLessThan(one.indexOf('create or replace function public.sa_marketing_audience('));
+    expect(all).toMatch(/select p\.proname as function_name,[\s\S]*has_function_privilege\('anon'/);
+    expect(readFileSync('docs/deploy/v1_156_0-DEPLOY.md', 'utf8')).toContain('2026-12-22-v1_156_0-apply-in-sql-editor.sql');
+  });
+});
+
 describe('the map component', () => {
   it('can be told to focus a marker, and opens its popup', () => {
     const src = readFileSync('src/components/LeafletMap.tsx', 'utf8');
