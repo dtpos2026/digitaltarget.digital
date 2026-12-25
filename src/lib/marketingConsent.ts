@@ -99,3 +99,6 @@ export function marketingShareEnabled(): boolean {
 
 /** Plain words for the till, so the cashier asks the same question every time. */
 export const CONSENT_QUESTION = 'Customer agreed to receive offers (WhatsApp / SMS)';
+
+/** v1.158.0 — the line shown at the till and on the privacy page: what happens to a number, and how to stop. */
+export const CUSTOMER_NOTICE = 'Digital Target keeps this number and may send offers by WhatsApp / SMS. Never sold or shared with others; every offer has a “stop” line.';

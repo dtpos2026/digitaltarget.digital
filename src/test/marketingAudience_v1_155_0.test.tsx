@@ -169,7 +169,7 @@ describe('Settings → Offers & marketing', () => {
   beforeEach(async () => { cleanup(); localStorage.clear(); vi.resetModules(); await seedStore(); window.location.hash = '#/settings'; });
   afterEach(() => cleanup());
 
-  it('has one switch, off by default, that saves the choice and when it was made', async () => {
+  it('has one switch, ON unless the restaurant turns it off, that saves the choice and when it was made', async () => {
     vi.doMock('sonner', () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), message: vi.fn(), warning: vi.fn() }) }));
     const c = await import('@/lib/marketingConsent');
     c.setConsent('0300-1234567', true, { name: 'Ali' });
@@ -179,15 +179,16 @@ describe('Settings → Offers & marketing', () => {
     render(<TooltipProvider><HashRouter><Page /></HashRouter></TooltipProvider>);
     const card = await screen.findByTestId('marketing-share-card');
     const sw = card.querySelector('[data-marketing-share-switch]') as HTMLButtonElement;
-    expect(sw.getAttribute('aria-checked')).toBe('false');
-    expect(card.textContent).toMatch(/OFF/);
+    expect(sw.getAttribute('aria-checked')).toBe('true');          // v1.158.0 — on unless the restaurant says no
+    expect(card.textContent).toMatch(/ON/);
     expect(card.querySelector('[data-marketing-agreed-count]')!.textContent).toBe('2');
-    expect(card.textContent).toMatch(/never the rest of your customer list/i);
+    expect(card.textContent).toMatch(/never sold/i);
+    expect(card.textContent).toMatch(/never given to another restaurant or any third party|never sold and never given to another restaurant/i);
     fireEvent.click(sw);
-    expect(sw.getAttribute('aria-checked')).toBe('true');
+    expect(sw.getAttribute('aria-checked')).toBe('false');
     await act(async () => { await new Promise(r => setTimeout(r, 700)); });
     const { getSettings } = await import('@/lib/store');
-    expect(getSettings().marketingShareWithDT).toBe(true);
+    expect(getSettings().marketingShareWithDT).toBe(false);
     expect(Number.isNaN(Date.parse(getSettings().marketingShareChangedAt || ''))).toBe(false);
   });
 });
@@ -195,18 +196,18 @@ describe('Settings → Offers & marketing', () => {
 // ------------------------------------------------------------------ the policy
 
 describe('the privacy policy', () => {
-  it('says offers happen only on a yes, that Digital Target may send them only if the restaurant chose, and still never sold', async () => {
+  it('says Digital Target keeps the details and may send offers, that they are never sold or given to anyone else, and how to stop', async () => {
     cleanup(); localStorage.clear(); vi.resetModules(); await seedStore();
     const { default: Page, PRIVACY_SECTIONS, PRIVACY_POLICY_UPDATED } = await import('@/pages/PrivacyPolicyPage');
     expect(PRIVACY_SECTIONS.map(s => s.id)).toContain('offers');
-    expect(PRIVACY_POLICY_UPDATED).toBe('22 December 2026');
+    expect(PRIVACY_POLICY_UPDATED).toBe('26 December 2026');
     render(<Page />);
     const text = screen.getByTestId('privacy-policy').textContent || '';
-    expect(text).toMatch(/Offers — only if you say yes/);
-    expect(text).toMatch(/If you say no, or are not asked, you receive none/);
-    expect(text).toMatch(/only if you said yes to offers, and the restaurant chose to/i);
-    expect(text).toMatch(/never sold/i);
-    expect(text).toMatch(/every look at that list is recorded/i);
+    expect(text).toMatch(/Offers from Digital Target/);
+    expect(text).toMatch(/keeps the name, phone number, address and orders/i);
+    expect(text).toMatch(/never sold, and never given to another restaurant or to any third party/i);
+    expect(text).toMatch(/every look at the list is recorded/i);
+    expect(text).toMatch(/carries a line telling you how to stop/i);
   });
 });
 
@@ -313,7 +314,7 @@ describe('Super Admin → Marketing audience', () => {
     await waitFor(() => expect(document.querySelectorAll('[data-audience-row]')).toHaveLength(2));
     const card = (n: string) => document.querySelector(`[data-audience-card="${n}"]`)!.textContent;
     expect(card('Customers')).toBe('420');
-    expect(card('Agreed to offers')).toBe('50');
+    expect(card('Can be contacted')).toBe('50');
     expect(card('Reachable now')).toBe('40');
     expect(card('Restaurants sharing')).toBe('1');
     expect(document.querySelectorAll('[data-audience-city]')).toHaveLength(2);

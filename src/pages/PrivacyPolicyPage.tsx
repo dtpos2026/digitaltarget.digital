@@ -5,7 +5,7 @@ import { getSettings } from '@/lib/store';
 import { ShieldCheck } from 'lucide-react';
 import { PageTitle } from '@/components/layout/PageFrame';
 
-export const PRIVACY_POLICY_UPDATED = '22 December 2026';
+export const PRIVACY_POLICY_UPDATED = '26 December 2026';
 
 export const PRIVACY_SECTIONS: { id: string; title: string; body: string[] }[] = [
   { id: 'what', title: 'What we keep', body: [
@@ -17,11 +17,11 @@ export const PRIVACY_SECTIONS: { id: string; title: string; body: string[] }[] =
     'The restaurant must also keep a record of sales for its accounts and for the tax authority; that record is the sale itself and does not need your name.' ] },
   { id: 'share', title: 'Who sees it', body: [
     'The restaurant’s staff, and a delivery rider only for the orders they deliver (your name, phone and address for that order).',
-    'The payment provider, if you pay online. And — only if you said yes to offers, and the restaurant chose to — Digital Target, the company that provides this software, to send those offers for the restaurant (see “Offers” below). Your details are never sold.' ] },
-  { id: 'offers', title: 'Offers — only if you say yes', body: [
-    'If the restaurant asks whether you would like offers and you say yes, it may send you offers by WhatsApp or SMS. If you say no, or are not asked, you receive none.',
-    'If the restaurant has chosen to, Digital Target — the company that provides this software — may send those offers on the restaurant’s behalf, using only the name, phone number and area of the people who said yes. It does not use anyone else’s details, and every look at that list is recorded.',
-    'You can stop at any time by telling the restaurant; asking for your details to be erased also stops them.' ] },
+    'The payment provider, if you pay online. And Digital Target, the company that provides this software, which keeps your name, phone number, address and order history so that it can send you offers (see “Offers” below). Your details are never sold, and never given to another restaurant or to any other company.' ] },
+  { id: 'offers', title: 'Offers from Digital Target', body: [
+    'Digital Target — the company that provides this software — keeps the name, phone number, address and orders of people who order from a restaurant that uses it, and may send you offers and news by WhatsApp or SMS, its own or on behalf of restaurants that use the software.',
+    'Your details stay with Digital Target. They are never sold, and never given to another restaurant or to any third party. Every look at the list is recorded.',
+    'Every offer carries a line telling you how to stop. Reply to stop and you are taken off the list. You can also tell the restaurant, or ask for your details to be erased, which also stops them.' ] },
   { id: 'long', title: 'How long', body: [
     'Your profile is kept until you ask for it to be erased. Older orders are kept for as long as the restaurant’s accounts and the law require.' ] },
   { id: 'rights', title: 'Your choices', body: [

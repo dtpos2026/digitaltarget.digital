@@ -182,7 +182,7 @@ export async function audiencePdfBlob(rows: AudienceRow[], title = 'Marketing au
   doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
   doc.text(`Digital Target — ${title}`, 28, 26);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-  doc.text(`${new Date().toLocaleDateString('en-GB')} · ${rows.length} contact${rows.length === 1 ? '' : 's'} who agreed to receive offers`, 28, 42);
+  doc.text(`${new Date().toLocaleDateString('en-GB')} · ${rows.length} contact${rows.length === 1 ? '' : 's'}`, 28, 42);
   // The PDF carries the columns a person reads; coordinates and links are in the CSV / Excel file.
   const cols = ['City', 'Restaurant', 'Name', 'Phone', 'Address', 'Orders', 'Spent', 'Grade', 'Favourite', 'Last order'];
   const idx = [0, 1, 2, 3, 5, 9, 10, 11, 12, 13];
@@ -204,4 +204,25 @@ export function whatsappDigits(phone: string): string {
   if (d.startsWith('92') && d.length >= 12) return d;
   if (d.startsWith('0')) return '92' + d.slice(1);
   return d.length === 10 ? '92' + d : d;
+}
+
+
+// ---------------------------------------------------------------- v1.158.0 — what one person ordered
+export interface CustomerOrderLine { name: string | null; qty: number; category: string | null }
+export interface CustomerOrder { at: string; type: string; status: string | null; total: number | null; items: CustomerOrderLine[] }
+export interface CustomerOrders { name: string | null; phone: string | null; address: string | null; orders: CustomerOrder[] }
+
+/** When and what one person on the list ordered, newest first. The database refuses anyone who is not on the list. */
+export async function fetchCustomerOrders(tenantId: string, phone: string, limit = 30): Promise<CustomerOrders> {
+  const { data, error } = await (sb() as any).rpc('sa_customer_orders', { p_tenant: tenantId, p_phone: phone, p_limit: limit });
+  if (error) explain(error);
+  const d = (data ?? {}) as Record<string, unknown>;
+  return {
+    name: (d.name as string) ?? null, phone: (d.phone as string) ?? null, address: (d.address as string) ?? null,
+    orders: arr<CustomerOrder>(d.orders).map(o => ({
+      at: String(o.at ?? ''), type: String(o.type ?? ''), status: (o.status as string) ?? null,
+      total: o.total === null || o.total === undefined ? null : num(o.total),
+      items: arr<CustomerOrderLine>(o.items).map(i => ({ name: (i.name as string) ?? null, qty: num(i.qty), category: (i.category as string) ?? null })),
+    })),
+  };
 }

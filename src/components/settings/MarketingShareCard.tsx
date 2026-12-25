@@ -1,7 +1,7 @@
-// Settings → General → Offers & marketing (v1.155.0).
-// One switch, off until the owner turns it on: "Let Digital Target send offers to my customers". It never shares the whole
-// customer list — only the people who ticked "agreed to receive offers" at the till, and each of them can be withdrawn.
-// The page autosaves like every other setting; the switch changes `settings.marketingShareWithDT` and when it changed.
+// Settings → General → Offers & marketing (v1.155.0, reworked v1.158.0).
+// One switch, ON unless the restaurant turns it off: "Let Digital Target send offers to my customers". The customer list stays
+// with Digital Target — it is never sold or given to a restaurant or a third party. The page autosaves like every other setting;
+// the switch changes `settings.marketingShareWithDT` and when it changed.
 import { useEffect, useState } from 'react';
 import { Megaphone } from 'lucide-react';
 import { consentCount, onConsentChange } from '@/lib/marketingConsent';
@@ -12,7 +12,7 @@ export default function MarketingShareCard({ settings, setSettings }: {
 }) {
   const [agreed, setAgreed] = useState(() => consentCount());
   useEffect(() => onConsentChange(() => setAgreed(consentCount())), []);
-  const on = settings.marketingShareWithDT === true;
+  const on = settings.marketingShareWithDT !== false;
   const toggle = () => setSettings({ ...settings, marketingShareWithDT: !on, marketingShareChangedAt: new Date().toISOString() });
 
   return (
@@ -28,14 +28,13 @@ export default function MarketingShareCard({ settings, setSettings }: {
         </button>
       </div>
       <p className="text-[11px] leading-relaxed text-muted-foreground">
-        <b>Let Digital Target send offers and run campaigns for my restaurant.</b> Only the customers who agreed to receive offers
-        (the tick under the phone number on the bill) can ever be shared — never the rest of your customer list.
-        {' '}It is <b>{on ? 'ON' : 'OFF'}</b>.
-        {' '}<span data-marketing-agreed-count>{agreed}</span> customer{agreed === 1 ? ' has' : 's have'} agreed so far.
+        <b>Let Digital Target send offers and run campaigns for my restaurant.</b> Your customers' names, numbers and orders stay with
+        Digital Target. They are <b>never sold</b> and never given to another restaurant or any third party, and every offer carries a
+        "stop" line. It is <b>{on ? 'ON' : 'OFF'}</b>.
+        {' '}<span data-marketing-agreed-count>{agreed}</span> customer{agreed === 1 ? ' has' : 's have'} also ticked "agreed" on the bill.
       </p>
       <p className="text-[11px] text-muted-foreground">
-        Turn it off at any time and they leave Digital Target's list at once. A customer who asks to stop is un-ticked on the bill,
-        or erased under Privacy below.
+        Turn it off at any time and your customers leave Digital Target's list at once. A customer who asks to be forgotten is erased under Privacy below.
         {settings.marketingShareChangedAt && <> Last changed {new Date(settings.marketingShareChangedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}.</>}
       </p>
     </div>

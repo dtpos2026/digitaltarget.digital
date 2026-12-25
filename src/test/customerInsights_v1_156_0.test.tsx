@@ -222,7 +222,7 @@ describe('Super Admin → Customers', () => {
   it('shows the cards (customers, repeat, premium, agreed, reachable, sharing) for every customer — named or not', async () => {
     wire(); await mount();
     expect(card('Customers')).toBe('420'); expect(card('Repeat customers')).toBe('100'); expect(card('Premium')).toBe('15');
-    expect(card('Agreed to offers')).toBe('50'); expect(card('Reachable now')).toBe('40'); expect(card('Restaurants sharing')).toBe('1');
+    expect(card('Can be contacted')).toBe('50'); expect(card('Reachable now')).toBe('40'); expect(card('Restaurants sharing')).toBe('1');
   });
 
   it('draws the restaurants, the people who have a location, the density circles and the web — and the toggle takes the web away', async () => {
