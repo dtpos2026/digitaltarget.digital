@@ -5,7 +5,7 @@ import CustomerHistoryDialog from '@/components/CustomerHistoryDialog';
 import { findCustomerByPhone, onDataChange } from '@/lib/store';
 import { phoneTail, MIN_PHONE_DIGITS } from '@/lib/customerBook';
 import { money } from '@/lib/currency';
-import { CONSENT_QUESTION, CUSTOMER_NOTICE, consentKey, hasConsent, onConsentChange, setConsent } from '@/lib/marketingConsent';
+import { CONSENT_QUESTION, consentKey, hasConsent, onConsentChange, setConsent } from '@/lib/marketingConsent';
 import type { CustomerProfile } from '@/lib/types';
 
 /**
@@ -86,12 +86,6 @@ export default function CustomerLookup({ name, phone, onName, onPhone, onPick }:
           />
           {CONSENT_QUESTION}
         </label>
-      )}
-      {/* v1.158.0 — the notice that makes "told at the till" true: shown whenever a full number is entered. */}
-      {complete && consentKey(phone) && (
-        <p data-customer-notice className="px-0.5 text-[10px] leading-snug text-muted-foreground">
-          {CUSTOMER_NOTICE}
-        </p>
       )}
 
       <CustomerHistoryDialog customer={known ?? null} open={showHistory && !!known} onOpenChange={setShowHistory} />

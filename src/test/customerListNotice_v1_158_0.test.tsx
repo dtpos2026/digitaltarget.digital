@@ -126,9 +126,11 @@ describe('Super Admin → Customers', () => {
   });
 });
 
-describe('the till notice and the Settings default', () => {
-  it('the notice names Digital Target, never sold, and the stop line', async () => {
-    const { CUSTOMER_NOTICE } = await import('@/lib/marketingConsent');
-    expect(CUSTOMER_NOTICE).toMatch(/Digital Target/); expect(CUSTOMER_NOTICE).toMatch(/Never sold/); expect(CUSTOMER_NOTICE).toMatch(/stop/);
+describe('the till', () => {
+  it('shows no extra notice line: the list is Digital Target\'s own', () => {
+    expect(readFileSync('src/components/CustomerLookup.tsx', 'utf8')).not.toContain('data-customer-notice');
+  });
+  it('every existing customer is on the list from the first run', () => {
+    expect(sql).toContain("notice_from timestamptz not null default '2000-01-01'");
   });
 });

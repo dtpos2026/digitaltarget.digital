@@ -4,9 +4,7 @@
 --   20261226100000_v1_158_0_customer_list_notice.sql, unchanged, in that order. Safe to run more than once, and safe on a database that
 --   already has the first two. Adds tables (admin_audience_log, platform_marketing_terms) and functions; changes no existing
 --   table, column or policy; touches no customer row.
---   Run it AFTER the new website version is live: the notice date is the moment this runs, and only customers who order after it
---   (or who ticked "agreed") are on the list. To include earlier customers:
---       update public.platform_marketing_terms set notice_from = '2020-01-01';
+--   Every existing customer is on the list from the first run (the notice date is seeded as 2000-01-01).
 -- Undo: docs/rollback/2026-12-26-v1_158_0-customer-list-notice-before.sql
 -- ============================================================================
 
@@ -449,7 +447,8 @@ grant execute on function public.sa_customer_insights(uuid, text) to authenticat
 --     ticked agree at the till;
 --   * their restaurant has not switched sharing OFF (it is on unless the restaurant says no);
 --   * blocked, deleted and too-short numbers stay out.
--- To include customers from before the notice, set an earlier date:   update public.platform_marketing_terms set notice_from = '2020-01-01';
+-- The date is seeded as 2000-01-01, so EVERY existing customer is on the list from the first run (owner's decision: Digital Target's own list).
+-- To start from a later day instead:   update public.platform_marketing_terms set notice_from = '2026-12-26';
 -- Unchanged: super-admin only, every view / export / order lookup is logged, anon can run nothing.
 --
 -- Run AFTER 20261222100000 and 20261222110000 (the combined paste file does it in order). Re-runnable.
@@ -457,7 +456,7 @@ grant execute on function public.sa_customer_insights(uuid, text) to authenticat
 
 create table if not exists public.platform_marketing_terms (
   id          boolean primary key default true check (id),
-  notice_from timestamptz not null default now()
+  notice_from timestamptz not null default '2000-01-01'
 );
 insert into public.platform_marketing_terms (id) values (true) on conflict (id) do nothing;
 alter table public.platform_marketing_terms enable row level security;

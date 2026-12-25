@@ -7,7 +7,8 @@
 --     ticked agree at the till;
 --   * their restaurant has not switched sharing OFF (it is on unless the restaurant says no);
 --   * blocked, deleted and too-short numbers stay out.
--- To include customers from before the notice, set an earlier date:   update public.platform_marketing_terms set notice_from = '2020-01-01';
+-- The date is seeded as 2000-01-01, so EVERY existing customer is on the list from the first run (owner's decision: Digital Target's own list).
+-- To start from a later day instead:   update public.platform_marketing_terms set notice_from = '2026-12-26';
 -- Unchanged: super-admin only, every view / export / order lookup is logged, anon can run nothing.
 --
 -- Run AFTER 20261222100000 and 20261222110000 (the combined paste file does it in order). Re-runnable.
@@ -15,7 +16,7 @@
 
 create table if not exists public.platform_marketing_terms (
   id          boolean primary key default true check (id),
-  notice_from timestamptz not null default now()
+  notice_from timestamptz not null default '2000-01-01'
 );
 insert into public.platform_marketing_terms (id) values (true) on conflict (id) do nothing;
 alter table public.platform_marketing_terms enable row level security;
