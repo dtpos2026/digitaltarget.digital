@@ -35,7 +35,11 @@ if (!existsSync(BIN)) {
 }
 
 const PORT = 8700 + Math.floor(Math.random() * 200);
-const child = spawn(BIN, ['pages', 'dev', DIST, '--port', String(PORT), '--ip', '127.0.0.1'], {
+// On Windows the command runs through a shell, which splits an unquoted path at every space: a folder such as
+// "E:\MY FILES\DT POS\digitaltarget.digital" reached wrangler as several arguments and it printed its help instead of
+// starting (v1.157.0, reported by the owner). Quote the two paths there; elsewhere they are passed as they are.
+const q = (p) => (process.platform === 'win32' ? `"${p}"` : p);
+const child = spawn(q(BIN), ['pages', 'dev', q(DIST), '--port', String(PORT), '--ip', '127.0.0.1'], {
   cwd: TOOLS, stdio: ['ignore', 'pipe', 'pipe'], shell: process.platform === 'win32', detached: process.platform !== 'win32',
 });
 let log = '';
