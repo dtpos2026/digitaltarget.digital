@@ -165,33 +165,7 @@ describe('the tick on the bill', () => {
 
 // ------------------------------------------------------------------ Settings
 
-describe('Settings → Offers & marketing', () => {
-  beforeEach(async () => { cleanup(); localStorage.clear(); vi.resetModules(); await seedStore(); window.location.hash = '#/settings'; });
-  afterEach(() => cleanup());
-
-  it('has one switch, ON unless the restaurant turns it off, that saves the choice and when it was made', async () => {
-    vi.doMock('sonner', () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), message: vi.fn(), warning: vi.fn() }) }));
-    const c = await import('@/lib/marketingConsent');
-    c.setConsent('0300-1234567', true, { name: 'Ali' });
-    c.setConsent('0301-7654321', true, { name: 'Sara' });
-    const { HashRouter } = await import('@/lib/hash-router');
-    const { default: Page } = await import('@/pages/SettingsPage');
-    render(<TooltipProvider><HashRouter><Page /></HashRouter></TooltipProvider>);
-    const card = await screen.findByTestId('marketing-share-card');
-    const sw = card.querySelector('[data-marketing-share-switch]') as HTMLButtonElement;
-    expect(sw.getAttribute('aria-checked')).toBe('true');          // v1.158.0 — on unless the restaurant says no
-    expect(card.textContent).toMatch(/ON/);
-    expect(card.querySelector('[data-marketing-agreed-count]')!.textContent).toBe('2');
-    expect(card.textContent).toMatch(/never sold/i);
-    expect(card.textContent).toMatch(/never given to another restaurant or any third party|never sold and never given to another restaurant/i);
-    fireEvent.click(sw);
-    expect(sw.getAttribute('aria-checked')).toBe('false');
-    await act(async () => { await new Promise(r => setTimeout(r, 700)); });
-    const { getSettings } = await import('@/lib/store');
-    expect(getSettings().marketingShareWithDT).toBe(false);
-    expect(Number.isNaN(Date.parse(getSettings().marketingShareChangedAt || ''))).toBe(false);
-  });
-});
+// v1.158.1 — the restaurant-side switch was removed (the list is Digital Target's own); see customerListNotice_v1_158_0.test.tsx
 
 // ------------------------------------------------------------------ the policy
 

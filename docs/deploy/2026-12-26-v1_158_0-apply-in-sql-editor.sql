@@ -1,7 +1,7 @@
 -- ============================================================================
--- v1.158.0 — ONE paste for the Supabase SQL editor (project drpzxzpvkpqfxcjbwypo).
+-- v1.159.0 — ONE paste for the Supabase SQL editor (project drpzxzpvkpqfxcjbwypo).
 -- = 20261222100000_v1_155_0_marketing_audience.sql, 20261222110000_v1_156_0_customer_insights.sql and
---   20261226100000_v1_158_0_customer_list_notice.sql, unchanged, in that order. Safe to run more than once, and safe on a database that
+--   20261226100000_v1_158_0_customer_list_notice.sql and 20261227100000_v1_159_0_platform_notices.sql, unchanged, in that order. Safe to run more than once, and safe on a database that
 --   already has the first two. Adds tables (admin_audience_log, platform_marketing_terms) and functions; changes no existing
 --   table, column or policy; touches no customer row.
 --   Every existing customer is on the list from the first run (the notice date is seeded as 2000-01-01).
@@ -445,7 +445,7 @@ grant execute on function public.sa_customer_insights(uuid, text) to authenticat
 -- message and keeps its own do-not-contact list. So the rule changes from "the customer ticked agree" to:
 --   * a person is on the list when they ordered on or after platform_marketing_terms.notice_from (the day the notice went live), or
 --     ticked agree at the till;
---   * their restaurant has not switched sharing OFF (it is on unless the restaurant says no);
+--   * their restaurant is active (there is no restaurant-side switch: the list is Digital Target's own);
 --   * blocked, deleted and too-short numbers stay out.
 -- The date is seeded as 2000-01-01, so EVERY existing customer is on the list from the first run (owner's decision: Digital Target's own list).
 -- To start from a later day instead:   update public.platform_marketing_terms set notice_from = '2026-12-26';
@@ -488,12 +488,10 @@ as $function$
     from public.branches b
     order by b.tenant_id, b.sort_order, b.created_at
   ), allowed as (
-    -- v1.158.0 — a restaurant is in unless it has switched sharing OFF (the platform terms make it the default)
+    -- v1.158.1 — every active restaurant is in; there is no restaurant-side switch
     select t.id as tenant_id
     from public.tenants t
-    where not exists (select 1 from public.tenant_settings s
-                      where s.tenant_id = t.id and s.branch_id = '00000000-0000-0000-0000-000000000000'::uuid
-                        and (s.settings ->> 'marketingShareWithDT') = 'false')
+    where coalesce(t.is_active, true)
   ), terms as (
     select p.notice_from from public.platform_marketing_terms p limit 1
   ), consent as (
@@ -616,12 +614,10 @@ begin
     from public.branches b
     order by b.tenant_id, b.sort_order, b.created_at
   ), allowed as (
-    -- v1.158.0 — a restaurant is in unless it has switched sharing OFF (the platform terms make it the default)
+    -- v1.158.1 — every active restaurant is in; there is no restaurant-side switch
     select t.id as tenant_id
     from public.tenants t
-    where not exists (select 1 from public.tenant_settings s
-                      where s.tenant_id = t.id and s.branch_id = '00000000-0000-0000-0000-000000000000'::uuid
-                        and (s.settings ->> 'marketingShareWithDT') = 'false')
+    where coalesce(t.is_active, true)
   ), terms as (
     select p.notice_from from public.platform_marketing_terms p limit 1
   ), consent as (
@@ -741,7 +737,7 @@ begin
     from public.branches b
     order by b.tenant_id, b.sort_order, b.created_at
   ), shared as (
-    select s.tenant_id, (coalesce(s.settings ->> 'marketingShareWithDT', '') <> 'false') as on_
+    select s.tenant_id, true as on_
     from public.tenant_settings s
     where s.branch_id = '00000000-0000-0000-0000-000000000000'::uuid
   ), consent as (
@@ -823,6 +819,46 @@ revoke all on function public.sa_customer_orders(uuid, text, integer) from publi
 grant execute on function public.sa_customer_orders(uuid, text, integer) to authenticated, service_role;
 
 
+-- ============================ next file ============================
+
+-- v1.159.0 — Notice board: a line of text that scrolls along the top of every restaurant's software.
+--
+-- Written by the platform owner in Super Admin → Notices (a greeting, an offer, a warning, anything), shown to ALL restaurants or to ONE.
+-- A restaurant can only READ the notices meant for it that are active and in their dates; only a super admin can write, change or delete.
+-- Adds one table; changes nothing else. Re-runnable. Rollback: docs/rollback/2026-12-27-v1_159_0-platform-notices-before.sql
+
+create table if not exists public.platform_notices (
+  id          uuid primary key default gen_random_uuid(),
+  message     text not null check (length(btrim(message)) between 1 and 400),
+  bold        boolean not null default true,
+  tone        text not null default 'info' check (tone in ('info', 'good', 'offer', 'warn')),
+  tenant_id   uuid references public.tenants(id) on delete cascade,   -- null = every restaurant
+  active      boolean not null default true,
+  starts_at   timestamptz not null default now(),
+  ends_at     timestamptz,
+  created_at  timestamptz not null default now()
+);
+create index if not exists platform_notices_active_idx on public.platform_notices (active, tenant_id);
+
+alter table public.platform_notices enable row level security;
+
+drop policy if exists platform_notices_admin on public.platform_notices;
+create policy platform_notices_admin on public.platform_notices
+  for all to authenticated using (public.is_super_admin()) with check (public.is_super_admin());
+
+drop policy if exists platform_notices_read on public.platform_notices;
+create policy platform_notices_read on public.platform_notices
+  for select to authenticated
+  using (active
+         and starts_at <= now()
+         and (ends_at is null or ends_at > now())
+         and (tenant_id is null or tenant_id = public.auth_tenant_id()));
+
+revoke all on public.platform_notices from public, anon;
+grant select, insert, update, delete on public.platform_notices to authenticated;
+grant all on public.platform_notices to service_role;
+
+
 -- ============================ check (read-only) ============================
 -- Expect 5 rows, all with anon_can_run = false, then the notice date.
 select p.proname as function_name,
@@ -831,4 +867,5 @@ from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
   and p.proname in ('sa_marketing_audience', 'sa_audience_log_export', 'sa_customer_city_counts', 'sa_customer_insights', 'sa_customer_orders')
 order by 1;
+select to_regclass('public.platform_notices') as notice_board_table;
 select notice_from from public.platform_marketing_terms;

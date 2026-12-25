@@ -25,6 +25,7 @@ import ReadyOrderPoller from '@/components/ReadyOrderPoller';
 import SupportChatWidget from '@/components/SupportChatWidget';
 import SyncStatusBadge from '@/components/SyncStatusBadge';
 import HeaderNotificationBar from '@/components/HeaderNotificationBar';
+import NoticeTicker from '@/components/NoticeTicker';
 import RestaurantIdentityChip from '@/components/RestaurantIdentityChip';
 import OrdersWaitingElsewhere from '@/components/OrdersWaitingElsewhere';
 import SyncPendingChip from '@/components/SyncPendingChip';
@@ -545,6 +546,8 @@ export default function AppLayout({ children, userRole, onLogout }: Props) {
 
       <div className="flex-1 flex flex-col min-w-0 min-h-0">
         <UpdateAvailableBanner />
+        {/* v1.159.0 — the platform owner's scrolling notice */}
+        <NoticeTicker />
         {/* v1.55.0 — an online order that landed on another branch is invisible
             to this till by design. Say so, rather than let the customer wait. */}
         <OrdersWaitingElsewhere />

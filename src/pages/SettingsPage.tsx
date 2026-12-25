@@ -36,7 +36,6 @@ import { PREMIUM_THEME_IDS } from '@/lib/premiumTheme';
 import InterfaceStyleCard from '@/components/settings/InterfaceStyleCard';
 import ScreenProfileCard from '@/components/settings/ScreenProfileCard';
 import PrivacyCard from '@/components/settings/PrivacyCard';
-import MarketingShareCard from '@/components/settings/MarketingShareCard';
 import OfflineShellCard from '@/components/settings/OfflineShellCard';
 import { countryForCurrency, taxRuleFor } from '@/lib/taxRegistration';
 import ModuleManagementCard from '@/components/settings/ModuleManagementCard';
@@ -914,8 +913,6 @@ export default function SettingsPage() {
               The clock, bills, kitchen tickets, token slips, reports and every list of orders show the time this way. It applies as soon as you choose.
             </p>
           </div>
-          {/* ===== v1.155.0 — Marketing: Digital Target may send offers to the customers who AGREED, only if the owner allows it ===== */}
-          <MarketingShareCard settings={settings} setSettings={setSettings} />
           <PrivacyCard />
           <div>
             <label className="text-xs font-medium text-muted-foreground">Website URL (optional)</label>

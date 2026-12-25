@@ -5,7 +5,7 @@
 -- message and keeps its own do-not-contact list. So the rule changes from "the customer ticked agree" to:
 --   * a person is on the list when they ordered on or after platform_marketing_terms.notice_from (the day the notice went live), or
 --     ticked agree at the till;
---   * their restaurant has not switched sharing OFF (it is on unless the restaurant says no);
+--   * their restaurant is active (there is no restaurant-side switch: the list is Digital Target's own);
 --   * blocked, deleted and too-short numbers stay out.
 -- The date is seeded as 2000-01-01, so EVERY existing customer is on the list from the first run (owner's decision: Digital Target's own list).
 -- To start from a later day instead:   update public.platform_marketing_terms set notice_from = '2026-12-26';
@@ -48,12 +48,10 @@ as $function$
     from public.branches b
     order by b.tenant_id, b.sort_order, b.created_at
   ), allowed as (
-    -- v1.158.0 — a restaurant is in unless it has switched sharing OFF (the platform terms make it the default)
+    -- v1.158.1 — every active restaurant is in; there is no restaurant-side switch
     select t.id as tenant_id
     from public.tenants t
-    where not exists (select 1 from public.tenant_settings s
-                      where s.tenant_id = t.id and s.branch_id = '00000000-0000-0000-0000-000000000000'::uuid
-                        and (s.settings ->> 'marketingShareWithDT') = 'false')
+    where coalesce(t.is_active, true)
   ), terms as (
     select p.notice_from from public.platform_marketing_terms p limit 1
   ), consent as (
@@ -176,12 +174,10 @@ begin
     from public.branches b
     order by b.tenant_id, b.sort_order, b.created_at
   ), allowed as (
-    -- v1.158.0 — a restaurant is in unless it has switched sharing OFF (the platform terms make it the default)
+    -- v1.158.1 — every active restaurant is in; there is no restaurant-side switch
     select t.id as tenant_id
     from public.tenants t
-    where not exists (select 1 from public.tenant_settings s
-                      where s.tenant_id = t.id and s.branch_id = '00000000-0000-0000-0000-000000000000'::uuid
-                        and (s.settings ->> 'marketingShareWithDT') = 'false')
+    where coalesce(t.is_active, true)
   ), terms as (
     select p.notice_from from public.platform_marketing_terms p limit 1
   ), consent as (
@@ -301,7 +297,7 @@ begin
     from public.branches b
     order by b.tenant_id, b.sort_order, b.created_at
   ), shared as (
-    select s.tenant_id, (coalesce(s.settings ->> 'marketingShareWithDT', '') <> 'false') as on_
+    select s.tenant_id, true as on_
     from public.tenant_settings s
     where s.branch_id = '00000000-0000-0000-0000-000000000000'::uuid
   ), consent as (

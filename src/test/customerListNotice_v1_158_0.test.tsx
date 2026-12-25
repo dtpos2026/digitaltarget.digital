@@ -24,9 +24,9 @@ const sql = readFileSync('supabase/migrations/20261226100000_v1_158_0_customer_l
 const fn = (name: string) => { const i = sql.indexOf(`function public.${name}(`); expect(i).toBeGreaterThan(-1); return sql.slice(i, sql.indexOf('$function$;', sql.indexOf('as $function$', i)) + 11); };
 
 describe('the notice migration', () => {
-  it('lists a person who ordered since the notice OR agreed, unless the restaurant said no, and never blocked / deleted / short numbers', () => {
+  it('lists a person who ordered since the notice OR agreed, from every active restaurant, and never blocked / deleted / short numbers', () => {
     const rows = fn('_sa_audience_rows');
-    expect(rows).toContain("(s.settings ->> 'marketingShareWithDT') = 'false'");        // on unless the restaurant says no
+    expect(rows).not.toContain('marketingShareWithDT');                                  // no restaurant-side switch
     expect(rows).toContain('notice_from');
     expect(rows).toContain('last_order_at');
     expect(rows).toContain('coalesce(c.is_blocked, false) = false');
@@ -123,6 +123,13 @@ describe('Super Admin → Customers', () => {
     rpc.mockImplementation(async () => ({ data: null, error: { code: '42501', message: 'this person is not on the contact list' } }));
     fireEvent.click(document.querySelector('[data-audience-orders]')!);
     await waitFor(() => expect(document.querySelector('[data-audience-orders-error]')).toBeTruthy());
+  });
+});
+
+describe('no restaurant-side switch', () => {
+  it('Settings has no Offers & marketing card, and the database ignores any old switch value', () => {
+    expect(readFileSync('src/pages/SettingsPage.tsx', 'utf8')).not.toContain('MarketingShareCard');
+    expect(sql).not.toContain('marketingShareWithDT');
   });
 });
 

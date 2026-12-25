@@ -30,6 +30,7 @@ import ClientBillingDialog from '@/components/ClientBillingDialog';
 import ClientAgreementDialog from '@/components/ClientAgreementDialog';
 import SuperAdminMessages from '@/components/SuperAdminMessages';
 import SuperAdminAudience from '@/components/SuperAdminAudience';
+import SuperAdminNotices from '@/components/SuperAdminNotices';
 import SuperAdminReports from '@/components/SuperAdminReports';
 import PackagesManager from '@/components/PackagesManager';
 import CustomerAppsManager from '@/components/CustomerAppsManager';
@@ -164,7 +165,7 @@ interface RestaurantLocation {
 interface Props { onLogout: () => void; }
 
 export default function SuperAdminPage({ onLogout }: Props) {
-  const [tab, setTab] = useState<'dashboard' | 'restaurants' | 'clients' | 'reports' | 'packages' | 'plans' | 'messages' | 'devices' | 'map' | 'team' | 'releases' | 'cleanup' | 'monitor' | 'customerApps' | 'audience'>('dashboard');
+  const [tab, setTab] = useState<'dashboard' | 'restaurants' | 'clients' | 'reports' | 'packages' | 'plans' | 'messages' | 'devices' | 'map' | 'team' | 'releases' | 'cleanup' | 'monitor' | 'customerApps' | 'audience' | 'notices'>('dashboard');
   const [rows, setRows] = useState<IndexRow[]>([]);
   const [devices, setDevices] = useState<DeviceRow[]>([]);
   const [restaurants, setRestaurants] = useState<RestaurantLocation[]>([]);
@@ -1041,6 +1042,7 @@ export default function SuperAdminPage({ onLogout }: Props) {
                 { id: 'clients', label: 'Clients', icon: <Receipt className="h-4 w-4" /> },
                 { id: 'messages', label: 'Messages', icon: <MessageCircle className="h-4 w-4" /> },
                 { id: 'audience', label: 'Customers', icon: <MapPin className="h-4 w-4" /> },
+                { id: 'notices', label: 'Notices', icon: <MessageCircle className="h-4 w-4" /> },
                 { id: 'reports', label: 'Reports & Ledger', icon: <Receipt className="h-4 w-4" /> },
                 { id: 'packages', label: 'Packages', icon: <Package className="h-4 w-4" /> },
                 { id: 'plans', label: 'Plans', icon: <Package className="h-4 w-4" /> },
@@ -1396,6 +1398,8 @@ export default function SuperAdminPage({ onLogout }: Props) {
           }))} />
         ) : tab === 'audience' ? (
           <SuperAdminAudience />
+        ) : tab === 'notices' ? (
+          <SuperAdminNotices restaurants={approved.map(r => ({ id: r.id, name: r.restaurantName || r.email || r.id }))} />
         ) : tab === 'reports' ? (
           <SuperAdminReports clients={approved.map(r => ({
             tenantId: r.id,
