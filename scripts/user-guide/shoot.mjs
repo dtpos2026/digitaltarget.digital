@@ -36,7 +36,6 @@ const seed = (page) => page.addInitScript(({ T, BRANCH }) => {
   localStorage.setItem('dtpos-auth-backend', 'supabase');
   localStorage.setItem('pos-location-decided', '1');
   localStorage.setItem('pos-tenant-plan', 'premium');
-  localStorage.setItem('dtpos-ui-theme', 'dt-refined');   // the new design-package look (DT Refined)
   localStorage.setItem('dt_pos_current_user', JSON.stringify({ id: 'u1', name: 'Owner', username: 'owner', role: 'admin' }));
   localStorage.setItem('dt_pos_current_branch', JSON.stringify({ id: BRANCH, name: 'Main Branch' }));
   const now = Date.now(); const iso = (ms) => new Date(ms).toISOString(); const hr = 3600e3; const day = 24 * hr;
