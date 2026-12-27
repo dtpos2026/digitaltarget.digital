@@ -1,0 +1,181 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>DT POS Enterprise — User Guide</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 20mm; }
+*{box-sizing:border-box} body{font-family:'DejaVu Sans','Segoe UI',Arial,sans-serif;color:#1f2430;font-size:11.2pt;line-height:1.55}
+h1{font-size:30pt;margin:0 0 6px;letter-spacing:-.5px} h2{font-size:17pt;margin:0 0 8px;color:#c2410c;border-bottom:2px solid #fed7aa;padding-bottom:5px}
+h3{font-size:12.5pt;margin:14px 0 4px;color:#9a3412} p{margin:6px 0} ul,ol{margin:6px 0 6px 20px;padding:0} li{margin:3px 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.3pt} th,td{border:1px solid #e5e7eb;padding:5px 8px;text-align:left;vertical-align:top} th{background:#fff7ed}
+.tip{background:#ecfdf5;border-left:4px solid #10b981;padding:7px 10px;margin:10px 0;border-radius:4px}
+.cover{height:240mm;display:flex;flex-direction:column;justify-content:center;page-break-after:always}
+.cover .badge{display:inline-block;background:#ea580c;color:#fff;padding:4px 12px;border-radius:99px;font-weight:700;font-size:10pt;width:max-content}
+.cover p{font-size:13pt;color:#4b5563;max-width:130mm} section{page-break-before:always} .toc li{margin:4px 0;font-size:12pt}
+</style></head><body>
+<div class="cover"><span class="badge">USER GUIDE</span><h1>DT POS Enterprise</h1>
+<p>Restaurant ke roz ke kaam ka asaan rahnuma: bill, kitchen, delivery, stock, hisaab aur reports.</p>
+<p style="font-size:10.5pt;margin-top:30px">Digital Target · Version 1.159 · December 2026</p></div>
+<section style="page-break-before:auto"><h2>Fehrist (Contents)</h2><ol class="toc">
+<li>Welcome — shuru kaise karein</li>
+<li>Screen ka naqsha</li>
+<li>POS — bill banana</li>
+<li>Tables, Kitchen, Delivery</li>
+<li>Paise ka hisaab: Udhaar, Refund, Void, Tokens</li>
+<li>Customers aur Marketing</li>
+<li>Menu: items, photo, deals</li>
+<li>Stock, recipes aur costing</li>
+<li>Shift, Day Close aur Cash</li>
+<li>Reports aur Dashboard</li>
+<li>Settings, Printing, Backup</li>
+<li>Internet na ho to, aur masle</li>
+</ol><p>Har baab chhota hai; apne role ka baab parh lein. Menu ke naam wohi hain jo software mein nazar aate hain.</p></section>
+<section><h2>1. Welcome — shuru kaise karein</h2>
+<p><b>DT POS Enterprise</b> aap ke restaurant ka poora software hai: bill banana, kitchen, delivery, stock, hisaab aur reports ek hi jagah. Ye <b>internet ke bagair bhi chalta hai</b>; internet wapas aate hi sab kuch khud cloud mein sync ho jata hai.</p>
+<h3>Sign in</h3>
+<ul>
+<li><b>Owner / Manager:</b> email aur password se sign in karein.</li>
+<li><b>Cashier, Rider, Order Taker:</b> owner jo <i>username</i> aur <i>PIN</i> de, usse sign in karein (Users module mein banta hai).</li>
+<li>Pehli baar naye computer par sign in karein to <b>Devices</b> mein is device ki approval ki zaroorat ho sakti hai. Owner ya manager ek click mein approve kar deta hai.</li>
+</ul>
+<div class="tip">Tip: Windows par software ko taskbar mein pin kar lein, aur din ke aakhir mein <b>Day Close</b> zaroor karein (baab 9).</div>
+</section>
+<section><h2>2. Screen ka naqsha</h2>
+<p>Screen ke <b>baayen taraf menu (sidebar)</b> hai, upar <b>top bar</b>, aur beech mein aap ka kaam.</p>
+<table>
+<tr><th>Menu group</th><th>Kya milta hai</th></tr>
+<tr><td>Operations</td><td>POS, Tables, Retrieve, Delivery, Pickup Orders, Kitchen, Online Order Approval, Credits / Udhaar, Refund, Tokens, Cake Orders</td></tr>
+<tr><td>Marketing</td><td>WhatsApp, Customers, Customer Map, CRM Insights, Contacts, Promo Codes</td></tr>
+<tr><td>Inventory</td><td>Menu, Deals / Combos, Inventory, Recipes, Costing, Wastage, Receiving, Stock Count, Expiry, Production</td></tr>
+<tr><td>Accounts</td><td>Accounts, Party Master, Daily Wages, Shift &amp; Cash Drawer</td></tr>
+<tr><td>Staff</td><td>HR, Users, Riders, Rights, Staff Audit Log</td></tr>
+<tr><td>Reports</td><td>Dashboard, Reports Center, Profitability, Owner Management</td></tr>
+<tr><td>Admin</td><td>Settings, Printing Center, Branches, Devices, Backup, Module Management</td></tr>
+</table>
+<p>Aap ko sirf wohi modules nazar aate hain jin ki ijazat aap ke role (Admin / Manager / Cashier / Rider) ko hai. Koi module chahiye aur nazar nahi aata to owner se <b>Rights</b> mein ijazat dilwayein.</p>
+<h3>Top bar ki cheezein</h3>
+<ul>
+<li><b>Sync ka nishan:</b> “Online / Offline-ready” dikhata hai. Offline ho to bhi kaam chalta rahta hai; kitne kaam sync hone baaqi hain wo bhi likha hota hai.</li>
+<li><b>Ghanti (Notifications):</b> naye online order, tayyar orders aur waiter ki call yahan aati hain.</li>
+<li><b>Notice patti:</b> sab se upar ek patli patti mein Digital Target ka paigham (mubarakbaad, offer, zaroori khabar) chalta hai. Rokne ke liye us par mouse rakhein; band karne ke liye X dabayein.</li>
+</ul>
+</section>
+<section><h2>3. POS — bill banana</h2>
+<p><b>Operations → POS</b> sab se zyada istemal hone wali screen hai. Baayen taraf items, daayen taraf cart (bill).</p>
+<ol>
+<li><b>Order type chunein:</b> Dine-in, Takeaway ya Delivery.</li>
+<li><b>Category</b> chunein (Pizza, Burgers, Drinks …) ya “All”. Search box se naam likh kar bhi item mil jata hai.</li>
+<li><b>Item par tap karein</b> — cart mein chala jata hai. Dobara tap karne se quantity barhti hai. Variation ya add-on ho to pehle poocha jata hai.</li>
+<li><b>Customer:</b> phone number likhein. Pehle aa chuka customer ho to naam aur address <b>khud bhar jate hain</b> aur pichhle orders nazar aate hain. Naya ho to bill ke saath save ho jata hai.</li>
+<li><b>Discount / promo code</b> lagayein (jahan ijazat ho). Bhaari discount ya item hatane par manager ka password maanga ja sakta hai.</li>
+<li><b>Kitchen ko bhejein (KOT)</b> ya seedha <b>payment</b> lein: Cash, Card ya apni banayi hui payment type. Print khud hota hai.</li>
+</ol>
+<h3>Dine-in</h3>
+<p>Table chunein (ya <b>Tables</b> screen se table par tap karein). Order kitchen ko jata hai, bill table par khula rehta hai; aur items add kar sakte hain. Jab mehmaan paise de, bill ko pay kar dein. Table khud khali ho jati hai.</p>
+<h3>Bill baad mein dekhna</h3>
+<p><b>Retrieve</b> mein purane aur chal rahe bills milte hain. Wahan se dobara print, edit (ijazat ho to) ya payment ho sakti hai.</p>
+<div class="tip">Item par photo ho to card par photo nazar aati hai, warna category ka rang aur nishan. Photo lagane ka tareeqa baab 7 mein hai.</div>
+</section>
+<section><h2>4. Tables, Kitchen, Delivery</h2>
+<h3>Tables</h3>
+<p>Floor ka naqsha: hara = khali, aur doosre rang = kharidar baitha hai / bill chal raha hai. Table par tap karke order kholein, table badlein ya bill alag karein.</p>
+<h3>Kitchen</h3>
+<p><b>Kitchen</b> screen par naye orders ke card aate hain: <i>New → Cooking → Ready</i>. Chef card ko aage barhata hai. Ready hote hi cashier ko ghanti mein khabar milti hai. Kitchen ke TV par bhi ye board chalaya ja sakta hai.</p>
+<h3>Delivery aur Riders</h3>
+<ul>
+<li><b>Delivery</b> board par har delivery order ka status dikhta hai; rider ko assign karein.</li>
+<li>Rider apne phone par <b>Rider App</b> se order dekhta hai, rasta khulta hai, aur delivery ke baad cash ka hisaab de deta hai (poora ya kam, jo rider ne liya).</li>
+<li><b>Live Riders Map</b> par aap saare riders ko live dekh sakte hain.</li>
+</ul>
+<h3>Pickup aur Online Orders</h3>
+<p>Website ya customer app se aaye orders <b>Online Order Approval</b> mein aate hain — manager <i>Accept / Reject</i> karta hai, phir wo kitchen mein chala jata hai. <b>Pickup Orders</b> mein wo orders hain jo customer khud lene aayega.</p>
+</section>
+<section><h2>5. Paise ka hisaab: Udhaar, Refund, Void, Tokens</h2>
+<ul>
+<li><b>Credits / Udhaar:</b> jis customer ka bill udhaar par ho, wo yahan likha jata hai; <b>Credit Customers (Ledger)</b> mein har customer ka baaqi hisaab dikhta hai aur wo jab paise de to wasool kiye jate hain.</li>
+<li><b>Refund:</b> pehle se paid bill ke paise wapas karna (manager ki ijazat se).</li>
+<li><b>Void / Comp / Cancel:</b> bill ya item radd karna, mufat dena (complimentary) ya cancel — sab ki wajah likhi jati hai aur Staff Audit Log mein record rehta hai.</li>
+<li><b>Tokens:</b> counter par token number wali parchi (agar aap ka restaurant token system chalata hai).</li>
+<li><b>Pending Payments:</b> jin bills ki payment adhoori hai.</li>
+</ul>
+<div class="tip">Har tabdeeli (edit, void, discount) kis ne ki, kab ki — ye <b>Staff Audit Log</b> aur <b>Bill / KOT Edit History</b> mein hamesha mehfooz rehta hai.</div>
+</section>
+<section><h2>6. Customers aur Marketing</h2>
+<ul>
+<li><b>Customers:</b> aap ke restaurant ke saare customers — naam, number, address, kitne order kiye, kitna kharch kiya. Search aur filter se dhoondein.</li>
+<li><b>Customer Map:</b> customers ke ilaqe naqshe par.</li>
+<li><b>CRM Insights:</b> kaun sab se zyada khareedta hai, kaun ghaayab ho gaya, kaun si cheez pasand hai.</li>
+<li><b>Promo Codes:</b> discount code banayein (tareekh, hadd, kitni baar).</li>
+<li><b>WhatsApp / Contacts:</b> customer se rabta.</li>
+<li><b>Blocked Customers / Locations:</b> jis customer ya ilaqe se order nahi lena, use block karein.</li>
+</ul>
+<h3>Customer ki hifazat</h3>
+<p>Customer ko hata dena ghalti se na ho, is liye bin ka nishan customer ko <b>Archive</b> karta hai (wo list se hat jata hai magar data mehfooz rehta hai). Archive se wapas laya ja sakta hai. Mukammal tor par mitana sirf Archive ke andar se, do baar tasdeeq ke baad hota hai.</p>
+</section>
+<section><h2>7. Menu: items, photo, deals</h2>
+<p><b>Inventory → Menu</b> mein poora menu banta hai.</p>
+<ol>
+<li><b>Category</b> banayein (naam, rang/nishan, chahein to photo).</li>
+<li><b>Item add karein:</b> naam, category, qeemat, kya tax lagta hai. Zaroorat ho to variations (Small/Large) aur add-ons.</li>
+<li><b>Photo lagayein:</b> item kholein, photo ka button dabayein aur apne mobile ya computer se tasveer chunein. Bohat saari tasveerein ek saath lagani hon to Menu ke <b>Bulk Image Upload</b> se karein.</li>
+<li><b>Available</b> ka switch: item khatam ho gaya to switch band karein; POS aur website par nazar nahi aayega.</li>
+</ol>
+<div class="tip"><b>Achi photo ke usool:</b> asli aur saaf roshni wali photo, 800×800 ya us se bari, khana plate mein beech mein. Photo dene wale ka haq aap ke paas hona chahiye; internet se utha kar kisi aur ki photo na lagayein.</div>
+<h3>Deals / Combos</h3>
+<p><b>Deals / Combos</b> mein kai items ek qeemat par jorein (jaise Burger + Fries + Drink). POS mein ye “Deals” category mein aate hain.</p>
+</section>
+<section><h2>8. Stock, recipes aur costing</h2>
+<ul>
+<li><b>Inventory:</b> khaam maal (aata, cheese, gosht …) aur uski miqdaar. Kam hone par ishara milta hai.</li>
+<li><b>Receiving:</b> supplier se maal aya to yahan likhein; stock khud barhta hai.</li>
+<li><b>Recipes:</b> ek dish mein kitna khaam maal lagta hai. Bechne par maal khud ghat jata hai.</li>
+<li><b>Costing:</b> dish ki asli laagat, munafa aur sujhai gayi qeemat.</li>
+<li><b>Wastage, Stock Count, Expiry:</b> zaya hua maal likhein, gunti karein, aur expiry ka dhyan rakhein.</li>
+<li><b>Production:</b> bakery wala maal (aata → rolls) banane ka hisaab.</li>
+<li><b>Cake Orders:</b> advance le kar custom cake, tareekh aur baaqi raqam.</li>
+</ul>
+</section>
+<section><h2>9. Shift, Day Close aur Cash</h2>
+<ul>
+<li><b>Shift &amp; Cash Drawer:</b> shift shuru karte waqt drawer mein kitni cash hai likhein; shift ke baad gunti karke milayein.</li>
+<li><b>Day Close:</b> din ke aakhir mein karein. Din ki bikri, cash, card, udhaar aur kharche ka khulasa aata hai, aur din band ho jata hai. Agle din naya hisaab shuru hota hai.</li>
+</ul>
+<div class="tip">Roz Day Close karne se hisaab saaf rehta hai aur reports sahi aati hain.</div>
+</section>
+<section><h2>10. Reports aur Dashboard</h2>
+<ul>
+<li><b>Dashboard:</b> aaj ki bikri, orders, top items, ghanton ke hisaab se orders, aur tawajjo talab cheezein. Upar se muddat (aaj / 7 din / 30 din) chunein.</li>
+<li><b>Reports Center:</b> tafseeli reports — bikri, items, category, payment type, cashier, tax. Har report Print / PDF / Excel mein nikal sakte hain.</li>
+<li><b>Profitability aur Cost Reports:</b> kis cheez par munafa hai, kis par nahi.</li>
+<li><b>Owner App:</b> owner ke phone ke liye alag app — kahin se bhi bikri aur hisaab dekhein.</li>
+</ul>
+</section>
+<section><h2>11. Settings, Printing, Backup</h2>
+<h3>Settings (sirf Admin)</h3>
+<p>Restaurant ka naam, phone, address, logo, tax, currency, <b>12 ghante / 24 ghante</b> ka waqt, bill ki shakal, payment types aur bahut kuch. Tabdeeli ke baad <b>Save</b> karein.</p>
+<h3>Printing Center</h3>
+<p>Bill, kitchen parchi (KOT) aur token ke printers yahan jorein. Har cheez ke liye alag printer chun sakte hain. Test print se jaanch lein.</p>
+<h3>Backup</h3>
+<p><b>Admin → Backup</b> mein poore data (tasveeron samet) ki file nikal sakte hain, aur zaroorat par wapas bhi la sakte hain. Hafte mein ek baar backup rakhna achi aadat hai.</p>
+<h3>Devices, Users, Rights</h3>
+<ul>
+<li><b>Devices:</b> kaun si machine software chala rahi hai; nayi machine ko approve ya block karein.</li>
+<li><b>Users:</b> staff ke login banayein (username + PIN) aur role dein.</li>
+<li><b>Rights:</b> har role ko kaun sa module aur kaun sa kaam karne ki ijazat hai.</li>
+</ul>
+<h3>Branches</h3>
+<p>Kai shaakhein hon to <b>Branches</b> mein jorein; har shaakh ka alag hisaab, aur owner ko sab ka ek saath nazar aata hai (<b>Branch Performance</b>).</p>
+</section>
+<section><h2>12. Internet na ho to, aur masle</h2>
+<h3>Offline</h3>
+<p>Internet chala jaye to bills banate rahein. Sab kuch device par mehfooz hota hai aur internet aate hi khud sync hota hai. Top bar ka nishan baaqi kaam ginta hai.</p>
+<h3>Aam masle</h3>
+<table>
+<tr><th>Masla</th><th>Kya karein</th></tr>
+<tr><td>Sync atka hua lagta hai</td><td>Internet check karein, phir page refresh karein. Baaqi kaam ginti ke saath top bar mein dikhta hai.</td></tr>
+<tr><td>Print nahi ho raha</td><td>Printing Center mein printer ka naam aur “Test print” dekhein; printer on aur connected ho.</td></tr>
+<tr><td>Koi module nazar nahi aata</td><td>Aap ke role ko ijazat nahi; owner se Rights mein kholwayein.</td></tr>
+<tr><td>Nayi machine par “approval” likha aaye</td><td>Owner ya manager Devices mein approve kare.</td></tr>
+<tr><td>Item par photo nahi</td><td>Menu mein item kholkar photo lagayein (baab 7).</td></tr>
+</table>
+<h3>Madad</h3>
+<p>Software ke andar <b>Support</b> (chat) se Digital Target ko seedha likh sakte hain. Phone aur email wo hi hain jo aap ko ek baar diye gaye the.</p>
+</section>
+</body></html>
