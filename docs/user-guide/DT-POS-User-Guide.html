@@ -1,19 +1,29 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>DT POS Enterprise — User Guide</title>
-<style>
-@page { size: A4; margin: 18mm 16mm 20mm; }
-*{box-sizing:border-box} body{font-family:'DejaVu Sans','Segoe UI',Arial,sans-serif;color:#1f2430;font-size:11.2pt;line-height:1.55}
-h1{font-size:30pt;margin:0 0 6px;letter-spacing:-.5px} h2{font-size:17pt;margin:0 0 8px;color:#c2410c;border-bottom:2px solid #fed7aa;padding-bottom:5px}
-h3{font-size:12.5pt;margin:14px 0 4px;color:#9a3412} p{margin:6px 0} ul,ol{margin:6px 0 6px 20px;padding:0} li{margin:3px 0}
-table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.3pt} th,td{border:1px solid #e5e7eb;padding:5px 8px;text-align:left;vertical-align:top} th{background:#fff7ed}
-.tip{background:#ecfdf5;border-left:4px solid #10b981;padding:7px 10px;margin:10px 0;border-radius:4px}
-.cover{height:240mm;display:flex;flex-direction:column;justify-content:center;page-break-after:always}
-.cover .badge{display:inline-block;background:#ea580c;color:#fff;padding:4px 12px;border-radius:99px;font-weight:700;font-size:10pt;width:max-content}
-.cover p{font-size:13pt;color:#4b5563;max-width:130mm} section{page-break-before:always} .toc li{margin:4px 0;font-size:12pt}
-</style></head><body>
-<div class="cover"><span class="badge">USER GUIDE</span><h1>DT POS Enterprise</h1>
-<p>Restaurant ke roz ke kaam ka asaan rahnuma: bill, kitchen, delivery, stock, hisaab aur reports.</p>
-<p style="font-size:10.5pt;margin-top:30px">Digital Target · Version 1.159 · December 2026</p></div>
-<section style="page-break-before:auto"><h2>Fehrist (Contents)</h2><ol class="toc">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>DT POS Enterprise — User Guide</title><style>
+@page { size: A4; margin: 22mm 15mm 20mm; }
+@page cover { size: A4; margin: 0; }
+*{box-sizing:border-box} body{font-family:'DejaVu Sans','Segoe UI',Arial,sans-serif;color:#1f2430;font-size:10.8pt;line-height:1.55}
+h2{font-size:17pt;margin:0 0 10px;color:#3b0764;border-bottom:3px solid #ea580c;padding-bottom:5px}
+h3{font-size:12pt;margin:14px 0 4px;color:#9a3412} p{margin:6px 0} ul,ol{margin:6px 0 6px 20px;padding:0} li{margin:3px 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10pt} th,td{border:1px solid #e5e7eb;padding:5px 8px;text-align:left;vertical-align:top} th{background:#f5f0ff;color:#3b0764}
+.tip{background:#fff7ed;border-left:4px solid #ea580c;padding:7px 10px;margin:10px 0;border-radius:4px}
+section{page-break-before:always}
+figure.shot{margin:10px 0 12px;page-break-inside:avoid;break-inside:avoid}
+figure.shot img{width:100%;border:1px solid #d8c9f0;border-radius:8px;box-shadow:0 2px 8px rgba(59,7,100,.15);display:block}
+figcaption{font-size:9pt;color:#6b5b86;text-align:center;margin-top:4px}
+.phones{display:flex;gap:10px;justify-content:center;margin:12px 0;page-break-inside:avoid}
+.phones figure{margin:0;flex:1;max-width:30%;text-align:center}
+.phones img{width:100%;border:1px solid #d8c9f0;border-radius:14px;box-shadow:0 2px 8px rgba(59,7,100,.18)}
+.cover{page:cover;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;page-break-after:always;
+  background:linear-gradient(160deg,#2e0a4f 0%,#4c1d95 55%,#ea580c 140%);color:#fff;margin:0;padding:28mm 22mm;height:296.5mm;width:210mm}
+.cover img.logo{width:46mm;height:46mm;border-radius:10mm;background:#fff;padding:3mm;margin-bottom:14mm}
+.cover .badge{background:#ea580c;color:#fff;padding:5px 14px;border-radius:99px;font-weight:700;font-size:10pt;letter-spacing:1px}
+.cover h1{font-size:40pt;margin:12px 0 6px;letter-spacing:-1px;line-height:1.05}
+.cover p{font-size:13pt;color:#e9d5ff;max-width:130mm}
+.cover .by{margin-top:22mm;font-size:10.5pt;color:#fed7aa;border-top:1px solid rgba(255,255,255,.3);padding-top:6mm;width:100%}
+.toc li{margin:5px 0;font-size:12pt}
+</style></head><body><div class="cover"><img class="logo" src="shots/logo.png" alt="Digital Target"><span class="badge">USER GUIDE</span><h1>DT POS<br>Enterprise</h1>
+<p>Restaurant ke roz ke kaam ka poora rahnuma — bill, kitchen, delivery, stock, hisaab, reports aur phone apps — asli screens ke saath.</p>
+<div class="by"><b>Digital Target</b> · Version 1.159 · December 2026<br>Screens ek demo restaurant ke farzi data se hain.</div></div><section style="page-break-before:auto"><h2>Fehrist (Contents)</h2><ol class="toc">
 <li>Welcome — shuru kaise karein</li>
 <li>Screen ka naqsha</li>
 <li>POS — bill banana</li>
@@ -25,6 +35,7 @@ table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.3pt} th,td{b
 <li>Shift, Day Close aur Cash</li>
 <li>Reports aur Dashboard</li>
 <li>Settings, Printing, Backup</li>
+<li>Phone apps aur customer website</li>
 <li>Internet na ho to, aur masle</li>
 </ol><p>Har baab chhota hai; apne role ka baab parh lein. Menu ke naam wohi hain jo software mein nazar aate hain.</p></section>
 <section><h2>1. Welcome — shuru kaise karein</h2>
@@ -37,7 +48,7 @@ table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.3pt} th,td{b
 </ul>
 <div class="tip">Tip: Windows par software ko taskbar mein pin kar lein, aur din ke aakhir mein <b>Day Close</b> zaroor karein (baab 9).</div>
 </section>
-<section><h2>2. Screen ka naqsha</h2>
+<section><h2>2. Screen ka naqsha</h2><figure class="shot "><img src="shots/dashboard.png" alt="Dashboard — sales, orders, average bill and profit at a glance (demo restaurant)"><figcaption>Dashboard — sales, orders, average bill and profit at a glance (demo restaurant)</figcaption></figure>
 <p>Screen ke <b>baayen taraf menu (sidebar)</b> hai, upar <b>top bar</b>, aur beech mein aap ka kaam.</p>
 <table>
 <tr><th>Menu group</th><th>Kya milta hai</th></tr>
@@ -57,7 +68,7 @@ table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.3pt} th,td{b
 <li><b>Notice patti:</b> sab se upar ek patli patti mein Digital Target ka paigham (mubarakbaad, offer, zaroori khabar) chalta hai. Rokne ke liye us par mouse rakhein; band karne ke liye X dabayein.</li>
 </ul>
 </section>
-<section><h2>3. POS — bill banana</h2>
+<section><h2>3. POS — bill banana</h2><figure class="shot "><img src="shots/pos.png" alt="POS — pick items on the left, the bill builds on the right"><figcaption>POS — pick items on the left, the bill builds on the right</figcaption></figure>
 <p><b>Operations → POS</b> sab se zyada istemal hone wali screen hai. Baayen taraf items, daayen taraf cart (bill).</p>
 <ol>
 <li><b>Order type chunein:</b> Dine-in, Takeaway ya Delivery.</li>
@@ -73,7 +84,7 @@ table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.3pt} th,td{b
 <p><b>Retrieve</b> mein purane aur chal rahe bills milte hain. Wahan se dobara print, edit (ijazat ho to) ya payment ho sakti hai.</p>
 <div class="tip">Item par photo ho to card par photo nazar aati hai, warna category ka rang aur nishan. Photo lagane ka tareeqa baab 7 mein hai.</div>
 </section>
-<section><h2>4. Tables, Kitchen, Delivery</h2>
+<section><h2>4. Tables, Kitchen, Delivery</h2><figure class="shot "><img src="shots/tables.png" alt="Tables — live floor with status colours"><figcaption>Tables — live floor with status colours</figcaption></figure><figure class="shot "><img src="shots/kitchen.png" alt="Kitchen display — new, cooking and delayed orders"><figcaption>Kitchen display — new, cooking and delayed orders</figcaption></figure><figure class="shot "><img src="shots/delivery.png" alt="Delivery board — assign a rider and follow the order"><figcaption>Delivery board — assign a rider and follow the order</figcaption></figure>
 <h3>Tables</h3>
 <p>Floor ka naqsha: hara = khali, aur doosre rang = kharidar baitha hai / bill chal raha hai. Table par tap karke order kholein, table badlein ya bill alag karein.</p>
 <h3>Kitchen</h3>
@@ -87,7 +98,7 @@ table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.3pt} th,td{b
 <h3>Pickup aur Online Orders</h3>
 <p>Website ya customer app se aaye orders <b>Online Order Approval</b> mein aate hain — manager <i>Accept / Reject</i> karta hai, phir wo kitchen mein chala jata hai. <b>Pickup Orders</b> mein wo orders hain jo customer khud lene aayega.</p>
 </section>
-<section><h2>5. Paise ka hisaab: Udhaar, Refund, Void, Tokens</h2>
+<section><h2>5. Paise ka hisaab: Udhaar, Refund, Void, Tokens</h2><figure class="shot "><img src="shots/bills.png" alt="Retrieve — find any bill, reprint, take payment"><figcaption>Retrieve — find any bill, reprint, take payment</figcaption></figure><figure class="shot "><img src="shots/shifts.png" alt="Shift & cash drawer — count the drawer, close the shift"><figcaption>Shift & cash drawer — count the drawer, close the shift</figcaption></figure>
 <ul>
 <li><b>Credits / Udhaar:</b> jis customer ka bill udhaar par ho, wo yahan likha jata hai; <b>Credit Customers (Ledger)</b> mein har customer ka baaqi hisaab dikhta hai aur wo jab paise de to wasool kiye jate hain.</li>
 <li><b>Refund:</b> pehle se paid bill ke paise wapas karna (manager ki ijazat se).</li>
@@ -97,7 +108,7 @@ table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.3pt} th,td{b
 </ul>
 <div class="tip">Har tabdeeli (edit, void, discount) kis ne ki, kab ki — ye <b>Staff Audit Log</b> aur <b>Bill / KOT Edit History</b> mein hamesha mehfooz rehta hai.</div>
 </section>
-<section><h2>6. Customers aur Marketing</h2>
+<section><h2>6. Customers aur Marketing</h2><figure class="shot "><img src="shots/customers.png" alt="Customers — your regular guests, their orders and spend"><figcaption>Customers — your regular guests, their orders and spend</figcaption></figure><figure class="shot "><img src="shots/crm.png" alt="CRM insights — who orders what, and who has gone quiet"><figcaption>CRM insights — who orders what, and who has gone quiet</figcaption></figure><figure class="shot "><img src="shots/promo.png" alt="Promo codes — discounts the cashier can apply"><figcaption>Promo codes — discounts the cashier can apply</figcaption></figure>
 <ul>
 <li><b>Customers:</b> aap ke restaurant ke saare customers — naam, number, address, kitne order kiye, kitna kharch kiya. Search aur filter se dhoondein.</li>
 <li><b>Customer Map:</b> customers ke ilaqe naqshe par.</li>
@@ -109,7 +120,7 @@ table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.3pt} th,td{b
 <h3>Customer ki hifazat</h3>
 <p>Customer ko hata dena ghalti se na ho, is liye bin ka nishan customer ko <b>Archive</b> karta hai (wo list se hat jata hai magar data mehfooz rehta hai). Archive se wapas laya ja sakta hai. Mukammal tor par mitana sirf Archive ke andar se, do baar tasdeeq ke baad hota hai.</p>
 </section>
-<section><h2>7. Menu: items, photo, deals</h2>
+<section><h2>7. Menu: items, photo, deals</h2><figure class="shot "><img src="shots/menu.png" alt="Menu — items, prices, availability and photos"><figcaption>Menu — items, prices, availability and photos</figcaption></figure>
 <p><b>Inventory → Menu</b> mein poora menu banta hai.</p>
 <ol>
 <li><b>Category</b> banayein (naam, rang/nishan, chahein to photo).</li>
@@ -121,7 +132,7 @@ table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.3pt} th,td{b
 <h3>Deals / Combos</h3>
 <p><b>Deals / Combos</b> mein kai items ek qeemat par jorein (jaise Burger + Fries + Drink). POS mein ye “Deals” category mein aate hain.</p>
 </section>
-<section><h2>8. Stock, recipes aur costing</h2>
+<section><h2>8. Stock, recipes aur costing</h2><figure class="shot "><img src="shots/inventory.png" alt="Inventory — stock levels and low-stock alerts"><figcaption>Inventory — stock levels and low-stock alerts</figcaption></figure><figure class="shot "><img src="shots/recipes.png" alt="Recipes — cost of every dish"><figcaption>Recipes — cost of every dish</figcaption></figure>
 <ul>
 <li><b>Inventory:</b> khaam maal (aata, cheese, gosht …) aur uski miqdaar. Kam hone par ishara milta hai.</li>
 <li><b>Receiving:</b> supplier se maal aya to yahan likhein; stock khud barhta hai.</li>
@@ -132,14 +143,14 @@ table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.3pt} th,td{b
 <li><b>Cake Orders:</b> advance le kar custom cake, tareekh aur baaqi raqam.</li>
 </ul>
 </section>
-<section><h2>9. Shift, Day Close aur Cash</h2>
+<section><h2>9. Shift, Day Close aur Cash</h2><figure class="shot "><img src="shots/daycl.png" alt="Day Close — the end-of-day summary and cash check"><figcaption>Day Close — the end-of-day summary and cash check</figcaption></figure>
 <ul>
 <li><b>Shift &amp; Cash Drawer:</b> shift shuru karte waqt drawer mein kitni cash hai likhein; shift ke baad gunti karke milayein.</li>
 <li><b>Day Close:</b> din ke aakhir mein karein. Din ki bikri, cash, card, udhaar aur kharche ka khulasa aata hai, aur din band ho jata hai. Agle din naya hisaab shuru hota hai.</li>
 </ul>
 <div class="tip">Roz Day Close karne se hisaab saaf rehta hai aur reports sahi aati hain.</div>
 </section>
-<section><h2>10. Reports aur Dashboard</h2>
+<section><h2>10. Reports aur Dashboard</h2><figure class="shot "><img src="shots/reports.png" alt="Reports Center — sales, payments, discounts and kitchen reports"><figcaption>Reports Center — sales, payments, discounts and kitchen reports</figcaption></figure><figure class="shot "><img src="shots/accounts.png" alt="Accounts — expenses, parties and balances"><figcaption>Accounts — expenses, parties and balances</figcaption></figure>
 <ul>
 <li><b>Dashboard:</b> aaj ki bikri, orders, top items, ghanton ke hisaab se orders, aur tawajjo talab cheezein. Upar se muddat (aaj / 7 din / 30 din) chunein.</li>
 <li><b>Reports Center:</b> tafseeli reports — bikri, items, category, payment type, cashier, tax. Har report Print / PDF / Excel mein nikal sakte hain.</li>
@@ -147,7 +158,7 @@ table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.3pt} th,td{b
 <li><b>Owner App:</b> owner ke phone ke liye alag app — kahin se bhi bikri aur hisaab dekhein.</li>
 </ul>
 </section>
-<section><h2>11. Settings, Printing, Backup</h2>
+<section><h2>11. Settings, Printing, Backup</h2><figure class="shot "><img src="shots/settings.png" alt="Settings — restaurant details, tax, receipt and more"><figcaption>Settings — restaurant details, tax, receipt and more</figcaption></figure><figure class="shot "><img src="shots/printing.png" alt="Printing Center — receipt and kitchen-slip designs"><figcaption>Printing Center — receipt and kitchen-slip designs</figcaption></figure><figure class="shot "><img src="shots/users.png" alt="Users & roles — who can do what"><figcaption>Users & roles — who can do what</figcaption></figure><figure class="shot "><img src="shots/hr.png" alt="HR — staff, attendance and salary"><figcaption>HR — staff, attendance and salary</figcaption></figure><figure class="shot "><img src="shots/backup.png" alt="Backup — keep a copy of all your data"><figcaption>Backup — keep a copy of all your data</figcaption></figure><figure class="shot "><img src="shots/devices.png" alt="Devices — approve the computers that may sign in"><figcaption>Devices — approve the computers that may sign in</figcaption></figure>
 <h3>Settings (sirf Admin)</h3>
 <p>Restaurant ka naam, phone, address, logo, tax, currency, <b>12 ghante / 24 ghante</b> ka waqt, bill ki shakal, payment types aur bahut kuch. Tabdeeli ke baad <b>Save</b> karein.</p>
 <h3>Printing Center</h3>
@@ -163,7 +174,11 @@ table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.3pt} th,td{b
 <h3>Branches</h3>
 <p>Kai shaakhein hon to <b>Branches</b> mein jorein; har shaakh ka alag hisaab, aur owner ko sab ka ek saath nazar aata hai (<b>Branch Performance</b>).</p>
 </section>
-<section><h2>12. Internet na ho to, aur masle</h2>
+<section><h2>12. Phone apps aur customer website</h2>
+<p>Software ke saath teen phone apps aur ek customer website aati hai. Sab ek hi data se chalti hain, is liye jo kuch aap POS par karte hain wo yahan foran nazar aata hai.</p>
+<h3>Owner app</h3><p>Malik ke liye: aaj ki sales, bills, baqi udhaar, branch-by-branch hisaab aur stock ki warning — kahin se bhi. Sirf owner aur manager ke account chalte hain.</p>
+<h3>Rider app aur Order Taker app</h3><p>Rider apni delivery, customer ka pata aur cash hisaab dekhta hai. Order Taker (waiter) table par hi phone se order leta hai jo seedha kitchen ko jata hai. Dono ke liye restaurant ke banaye username aur PIN se sign in hota hai; Urdu, Roman Urdu aur English teeno zabanein hain.</p>
+<h3>Customer website aur order tracking</h3><p>Customer menu dekh kar order karta hai aur live track karta hai ke order kahan hai.</p><div class="phones"><figure><img src="shots/app-owner.png" alt="Owner app"><figcaption>Owner app</figcaption></figure><figure><img src="shots/app-rider.png" alt="Rider app"><figcaption>Rider app</figcaption></figure><figure><img src="shots/app-ordertaker.png" alt="Order Taker app"><figcaption>Order Taker app</figcaption></figure></div><div class="phones"><figure><img src="shots/web-order.png" alt="Customer website"><figcaption>Customer website</figcaption></figure><figure><img src="shots/web-track.png" alt="Live order tracking"><figcaption>Live order tracking</figcaption></figure></div></section><section><h2>13. Internet na ho to, aur masle</h2>
 <h3>Offline</h3>
 <p>Internet chala jaye to bills banate rahein. Sab kuch device par mehfooz hota hai aur internet aate hi khud sync hota hai. Top bar ka nishan baaqi kaam ginta hai.</p>
 <h3>Aam masle</h3>
